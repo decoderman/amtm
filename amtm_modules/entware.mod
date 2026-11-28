@@ -323,72 +323,77 @@ entware_installed(){
 								show_amtm " Unable to determine Entware feed from /opt/etc/opkg.conf."
 								break
 							fi
+							testEntwareServers() {
+								es=
+								IFS='
+							'
+								set -f
+								for i in $entServer; do
+									i1=$(echo $i | awk '{print $1}')
+									if probe=$(LC_ALL=C "$curlv" -sIL --connect-timeout 5 --max-time 12 \
+										-o /dev/null -w '%{http_code} %{time_total}' \
+										"https://$i1/$entVersion/Packages.gz"); then
+										http_code=${probe%% *}
+										case "$http_code" in
+											200) reason= ;;
+											404) reason="index not found (HTTP 404)" ;;
+											405|501) reason="HEAD unsupported (HTTP $http_code)" ;;
+											*) reason="HTTP $http_code" ;;
+										esac
+									else
+										curl_status=$?
+										case "$curl_status" in
+											6) reason="DNS lookup failed" ;;
+											7) reason="connection failed" ;;
+											28) reason="timed out" ;;
+											35|60) reason="TLS check failed" ;;
+											*) reason="curl error $curl_status" ;;
+										esac
+									fi
+									if [ -z "$reason" ]; then
+										ms=$(LC_ALL=C awk -v t="${probe#* }" 'BEGIN {printf "%.0f", t * 1000}')
+										label=$(printf '%s\n' "$i" | awk '{print $2}' | sed 's/¦/ /g')
+										es=$((es+1))
+										printf " %s. ${GN}%-29s${NC} %5s ms  - %s\n" "$es" "$i1" "$ms" "$label"
+										eval entServers$es="$i1"
+									else
+										printf "    ${R}%-29s${NC} %s\n" "$i1" "$reason"
+									fi
+								done
+								set +f
+								unset IFS
+							}
+
 							printf " Current Entware server: ${GN}%s${NC}\n" "$ENTDOMAIN"
 							printf " Checking %s/Packages.gz on each server.\n" "$entVersion"
 							printf " HTTPS response time from this router (single check).\n\n"
-							es=
-							IFS='
-							'
-							set -f
-							for i in $entServer; do
-								i1=$(echo $i | awk '{print $1}')
-								if probe=$(LC_ALL=C "$curlv" -sIL --connect-timeout 5 --max-time 12 \
-									-o /dev/null -w '%{http_code} %{time_total}' \
-									"https://$i1/$entVersion/Packages.gz"); then
-									http_code=${probe%% *}
-									case "$http_code" in
-										200) reason= ;;
-										404) reason="index not found (HTTP 404)" ;;
-										405|501) reason="HEAD unsupported (HTTP $http_code)" ;;
-										*) reason="HTTP $http_code" ;;
-									esac
+							testEntwareServers
+							while :; do
+								if [ -n "$es" ]; then
+									printf "\n Select Entware server to use [1-%s r=Retest e=Exit] " "$es"
 								else
-									curl_status=$?
-									case "$curl_status" in
-										6) reason="DNS lookup failed" ;;
-										7) reason="connection failed" ;;
-										28) reason="timed out" ;;
-										35|60) reason="TLS check failed" ;;
-										*) reason="curl error $curl_status" ;;
-									esac
+									printf "\n Could not confirm the package index on any server.\n"
+									printf " [r=Retest e=Exit] "
 								fi
-								if [ -z "$reason" ]; then
-									ms=$(LC_ALL=C awk -v t="${probe#* }" 'BEGIN {printf "%.0f", t * 1000}')
-									label=$(printf '%s\n' "$i" | awk '{print $2}' | sed 's/¦/ /g')
-									es=$((es+1))
-									printf " %s. ${GN}%-29s${NC} %5s ms  - %s\n" "$es" "$i1" "$ms" "$label"
-									eval entServers$es="$i1"
-								else
-									printf "    ${R}%-29s${NC} %s\n" "$i1" "$reason"
-								fi
+								IFS= read -r selection || break
+								case "$selection" in
+									[Rr])
+										printf "\n Retesting servers...\n\n"
+										testEntwareServers
+										;;
+									[Ee]) break ;;
+									1|2|3|4)
+										if [ "$selection" -le "${es:-0}" ]; then
+											eval entServer="\$entServers$selection"
+											sed -i "1s#.*#src\/gz entware https://$entServer/$entVersion#" /opt/etc/opkg.conf
+											show_amtm " Entware server $entServer set."
+											break
+										fi
+										printf "\n input is not an option\n"
+										;;
+									*) printf "\n input is not an option\n" ;;
+								esac
 							done
-							set +f
-							unset IFS
-
-							selectServer() {
-								if [ -z "$es" ]; then
-									printf "\\n Could not confirm the package index on any server.\\n"
-									p_e_t return
-									show_amtm " Could not confirm the package index on any server."
-								else
-									printf "\\n Select Entware server to use [1-$es e=Exit] ";read -r selection
-									case "$selection" in
-										1|2|3|4)	if [ "$selection" -ge 1 ] && [ "$selection" -le "$es" ]; then
-														eval entServer="\$entServers$selection"
-														sed -i "1s#.*#src\/gz entware https://$entServer/$entVersion#" /opt/etc/opkg.conf
-														show_amtm " Entware server $entServer set."
-													else
-														printf "\\n input is not an option\\n"
-														selectServer
-													fi
-													;;
-										[Ee])		show_amtm menu;break;;
-										*)			printf "\\n input is not an option\\n"
-													selectServer;break;;
-									esac
-								fi
-							}
-							selectServer
 						fi
 						show_amtm menu;break;;
 				4)		p_e_l
