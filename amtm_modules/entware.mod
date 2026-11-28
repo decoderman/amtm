@@ -319,19 +319,47 @@ entware_installed(){
 							fi
 						else
 							p_e_l
-							printf " Testing Entware servers, current server in\\n use: ${GN}$ENTDOMAIN${NC}\\n\\n"
+							if [ -z "$entVersion" ]; then
+								show_amtm " Unable to determine Entware feed from /opt/etc/opkg.conf."
+								break
+							fi
+							printf " Current Entware server: ${GN}%s${NC}\n" "$ENTDOMAIN"
+							printf " Checking %s/Packages.gz on each server.\n" "$entVersion"
+							printf " HTTPS response time from this router (single check).\n\n"
 							es=
 							IFS='
 							'
 							set -f
 							for i in $entServer; do
 								i1=$(echo $i | awk '{print $1}')
-								if $curlv -IsL https://$i1 | head -n 1 | grep 'OK\|Found' >/dev/null; then
+								if probe=$(LC_ALL=C "$curlv" -sIL --connect-timeout 5 --max-time 12 \
+									-o /dev/null -w '%{http_code} %{time_total}' \
+									"https://$i1/$entVersion/Packages.gz"); then
+									http_code=${probe%% *}
+									case "$http_code" in
+										200) reason= ;;
+										404) reason="index not found (HTTP 404)" ;;
+										405|501) reason="HEAD unsupported (HTTP $http_code)" ;;
+										*) reason="HTTP $http_code" ;;
+									esac
+								else
+									curl_status=$?
+									case "$curl_status" in
+										6) reason="DNS lookup failed" ;;
+										7) reason="connection failed" ;;
+										28) reason="timed out" ;;
+										35|60) reason="TLS check failed" ;;
+										*) reason="curl error $curl_status" ;;
+									esac
+								fi
+								if [ -z "$reason" ]; then
+									ms=$(LC_ALL=C awk -v t="${probe#* }" 'BEGIN {printf "%.0f", t * 1000}')
+									label=$(printf '%s\n' "$i" | awk '{print $2}' | sed 's/¦/ /g')
 									es=$((es+1))
-									printf " ${es}. %-$(( 22 + $COR ))s%s\\n" "${GN}$i1${NC}" "- $(echo $i | awk '{print $2}' | sed 's/¦/ /g')"
+									printf " %s. ${GN}%-29s${NC} %5s ms  - %s\n" "$es" "$i1" "$ms" "$label"
 									eval entServers$es="$i1"
 								else
-									printf "    %-$(( 22 + $COR ))s%s\\n" "${R}$i1${NC}" "failed, $(echo $i | awk '{print $3}' | sed 's/¦/ /g')"
+									printf "    ${R}%-29s${NC} %s\n" "$i1" "$reason"
 								fi
 							done
 							set +f
@@ -339,9 +367,9 @@ entware_installed(){
 
 							selectServer() {
 								if [ -z "$es" ]; then
-									printf "\\n Sorry, no Entware servers responded.\\n"
+									printf "\\n Could not confirm the package index on any server.\\n"
 									p_e_t return
-									show_amtm " Sorry, no Entware servers responded."
+									show_amtm " Could not confirm the package index on any server."
 								else
 									printf "\\n Select Entware server to use [1-$es e=Exit] ";read -r selection
 									case "$selection" in
