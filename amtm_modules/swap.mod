@@ -90,7 +90,7 @@ manage_swap(){
 	if [ "$1" = create ]; then
 		p_e_l
 		printf " This creates a Swap file.\\n\\n A Swap file helps when the router runs\\n out of memory (RAM).\\n\\n"
-		printf " Skynet requires a 2GB swap file while\\n Diversion highly recommends to create one\\n for large(er) blocking lists.\\n\\n Author: thelonelycoder\\n"
+		printf " Diversion highly recommends to create one\\n for large(er) blocking lists.\\n\\n Author: thelonelycoder\\n"
 		if [ ! -f /opt/bin/opkg ]; then
 			printf "\\n Note: If you plan to install the\\n Entware ${GN_BG} ep${NC} repository on this router\\n"
 			printf " install it first, this will allow to\\n show progress on the swap file creation.\\n"
@@ -146,7 +146,7 @@ manage_swap(){
 									echo " 1. 250 MB"
 									echo " 2. 500 MB"
 									echo " 3.   1 GB"
-									echo " 4.   2 GB (recommended, required for Skynet)"
+									echo " 4.   2 GB (recommended)"
 									echo " 5.   5 GB"
 									echo " 6.  10 GB"
 

@@ -258,7 +258,7 @@ EOF
 	/jffs/addons/unbound/unbound_manager.sh unbound_manager 7 unbound¦Manager¦-¦unbound¦utility EntReq
 	/jffs/scripts/MerlinAU.sh MerlinAU 8 MerlinAU¦-¦The¦Ultimate¦Firmware¦Auto-Updater
 	/jffs/scripts/iocmon.sh IOCMON 9 IOCMON¦-¦Asuswrt-Merlin¦Security¦Intelligence¦Monitor EntRec
-	/jffs/addons/SendEmail.d/SendEmail.sh SendEmail se SendEmail¦-Script¦Tool¦to¦Send¦Email¦Notifications
+	/jffs/addons/SendEmail.d/SendEmail.sh SendEmail se SendEmail¦-¦Script¦Tool¦to¦Send¦Email¦Notifications
 	spacer
 	/jffs/scripts/connmon connmon j1 connmon¦-¦Internet¦uptime¦monitor osr EntReq
 	/jffs/scripts/dn-vnstat Vnstat vn vnStat¦-¦Data¦use¦monitoring osr EntReq
