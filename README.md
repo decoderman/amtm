@@ -13,7 +13,7 @@ Discussion about [amtm - the Asuswrt-Merlin Terminal Menu](https://www.snbforums
 
 **Note that amtm is hosted on the Diversion Server**.
 
-amtm v7.4 SHA-256 Signature:
+amtm v7.4 SHA-256 hash:
 ```Shell
 c6410234caa76f7e1c17ce3b7ee3aad84da1cd216a27a71dcc2986196d3e4afb
 ```
