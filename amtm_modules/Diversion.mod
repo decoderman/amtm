@@ -1,11 +1,11 @@
 #!/bin/sh
-#bof
+#bof 
 Diversion_installed(){
 	[ -f "${add}"/diversion.mod ] && rm -rf "${add}"/diversion.mod
 	localVother="$(grep ^VERSION "$scriptloc" | cut -d'=' -f2)"
 	if [ "$su" = 1 ]; then
 		case "$amtmBranch" in
-			LOCAL) 	remoteurl="http://diversion.test/diversion_adblocking/diversion";;
+			LOCAL) 	remoteurl="http://diversion.arpa/diversion_adblocking/diversion";;
 			*) 		remoteurl="https://diversion.ch/diversion_adblocking/diversion";;
 		esac
 		remoteVother="$(c_url "$remoteurl" | grep ^VERSION | cut -d'=' -f2)"
@@ -42,7 +42,7 @@ install_Diversion(){
 	printf " Author: thelonelycoder\\n snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=10\\n"
 	c_d
 	case "$amtmBranch" in
-		LOCAL) 	remoteurl="http://diversion.test/install";;
+		LOCAL) 	remoteurl="http://diversion.arpa/install";;
 		*) 		remoteurl="https://diversion.ch/install";;
 	esac
 	c_url -Os "$remoteurl" && sh install

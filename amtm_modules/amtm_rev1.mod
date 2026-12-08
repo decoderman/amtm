@@ -3,7 +3,6 @@
 c_url(){ [ -f /opt/bin/curl ] && curlv=/opt/bin/curl || curlv=/usr/sbin/curl;$curlv -fsNL --connect-timeout 10 --retry 3 --max-time 12 "$@";}
 f_b_url(){ a_m " ! using ${R}fallback server${NC} diversion.ch";amtmURL=https://diversion.ch/amtm_fw;dfc=1;g_m "$@";}
 g_m(){
-	[ "$1" = amtm.mod ] && set -- "$1" "$2" "${add}/a_fw"
 	[ "$3" ] || set -- "$1" "$2" "${add}"
 	if [ "$2" = new ]; then
 		[ ! -f /tmp/amtm-dl ] && a_m "\\n Getting from $(echo $amtmURL | awk -F[/:] '{print $4}')"
@@ -11,8 +10,23 @@ g_m(){
 		c_url "$amtmURL/$1" -o "$3/${1}.new"
 		if [ -s "$3/${1}.new" ]; then
 			if grep -wq '^#bof' "$3/${1}.new" && grep -wq '^#eof' "$3/${1}.new"; then
+				file=$(echo $1 | sed 's/-/_/g')
+				if [ -f "${add}/a_fw/amtm.modules.hash" ]; then
+					. "${add}"/a_fw/amtm.modules.hash
+					[ "$(md5sum "$3/${1}.new" | awk '{print $1}')" = "$(eval "echo \${${file%.*}}")" ] && OK=" ${GN}hash-OK${NC}" || OK=" ${R}hash-Not-OK${NC}"
+				else
+					OK="${R} X ${NC}"
+				fi
 				mv -f "$3/${1}.new" "$3/$1"
-				a_m " - Module ${GN}$1${NC} ${rdl}downloaded"
+				[ "$3" != "/tmp" ] && a_m " - Module ${GN}$1${NC} ${rdl}downloaded$OK"
+				sfp=1;dlok=1;dfc=
+			elif [ "$1" = "amtm.modules.sig" -o "$1" = "amtm.modules.hash" ]; then
+				mv -f "$3/${1}.new" "$3/${1}.tmp"
+				a_m " - Signature ${GN}$1${NC} ${rdl}downloaded"
+				sfp=1;dlok=1;dfc=
+			elif [ "$1" = amtm.mod.pub -o "$1" = amtm.mod.sig ]; then
+				mv -f "$3/${1}.new" "$3/${1}.tmp"
+				a_m " - Signature ${GN}$1${NC} ${rdl}downloaded"
 				sfp=1;dlok=1;dfc=
 			else
 				rm -f "$3/${1}.new"

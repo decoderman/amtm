@@ -6,12 +6,25 @@ Starting with Asuswrt-Merlin 384.15, amtm is included in the firmware.
 
 **The file /amtm_fw/amtm is for firmware inclusion only**.
 
-See the Asuswrt-Merlin wiki for the [usage of this firmware version](https://github.com/RMerl/asuswrt-merlin.ng/wiki/AMTM).
+See the Asuswrt-Merlin wiki for the [usage of this firmware version](https://github.com/Asuswrt-Merlin/asuswrt-merlin.ng/wiki/AMTM).
 
 News and more about amtm at [Diversion - the Router Adblocker](https://diversion.ch).
 Discussion about [amtm - the Asuswrt-Merlin Terminal Menu](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=16).
 
 **Note that amtm is hosted on the Diversion Server**.
+
+amtm v7.4 SHA-256 Signature:
+```Shell
+c6410234caa76f7e1c17ce3b7ee3aad84da1cd216a27a71dcc2986196d3e4afb
+```
+amtm Public key:
+```Shell
+-----BEGIN PUBLIC KEY-----
+MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEYVCZ8SJ7neGmmETP+7Naa3mYVk+dwvzY
+pwV/m9+AgKnfTF3ASBxNnWur5CQoWnmbhwLUwpAYBbMNyiT48zEBXCy2Ky002UlQ
+XZCO1By2sjg/phIhQ08PaKFsGxr5+Ufv
+-----END PUBLIC KEY-----
+```
 
 ### How to start amtm in Asuswrt-Merlin firmware 384.15 and newer
 Enter this into your favorite SSH terminal:

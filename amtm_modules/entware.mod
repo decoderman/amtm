@@ -46,7 +46,7 @@ entware_installed(){
 					if [ -z "$serverOK" ]; then
 						i1=$(echo $i | awk '{print $1}')
 						if [ "$ENTDOMAIN" != "$i1" ]; then
-							if $curlv -IsL https://$i1 | head -n 1 | grep 'OK\|Found' >/dev/null; then
+							if probe=$(LC_ALL=C "$curlv" -sIL --connect-timeout 5 --max-time 12 -o /dev/null "https://$i1/$entVersion/Packages.gz"); then
 								printf "- Using Entware server ${GN}$i1${NC},\\n  $(echo $i | awk '{print $2}' | sed 's/¦/ /g')\\n"
 								change_opkg_server $i1
 								opkg_update
@@ -76,7 +76,7 @@ entware_installed(){
 			fi
 		}
 
-		if $curlv -IsL https://$ENTDOMAIN | head -n 1 | grep 'OK\|Found' >/dev/null; then
+		if probe=$(LC_ALL=C "$curlv" -sIL --connect-timeout 5 --max-time 12 -o /dev/null "$ENTURL/Packages.gz"); then
 			opkg_update
 			if grep -q 'ailed to' /tmp/amtm-entware-check; then
 				use_alternate_server
@@ -178,7 +178,7 @@ entware_installed(){
 			printf "\\n Enter selection [1-$sel e=Exit] ";read -r continue
 			case "$continue" in
 				1)		echo
-						if $curlv -IsL https://$ENTDOMAIN | head -n 1 | grep 'OK\|Found' >/dev/null; then
+						if probe=$(LC_ALL=C "$curlv" -sIL --connect-timeout 5 --max-time 12 -o /dev/null "$ENTURL/Packages.gz"); then
 							if opkg update >/dev/null; then
 								if [ "$(opkg list-upgradable)" ]; then
 									p_e_l
@@ -323,7 +323,7 @@ entware_installed(){
 								show_amtm " Unable to determine Entware feed from /opt/etc/opkg.conf."
 								break
 							fi
-							testEntwareServers() {
+							testEntwareMirrors() {
 								es=
 								IFS='
 							'
@@ -364,22 +364,22 @@ entware_installed(){
 								unset IFS
 							}
 
-							printf " Current Entware server: ${GN}%s${NC}\n" "$ENTDOMAIN"
+							printf " Current Entware server: ${GN}%s${NC}\n\n" "$ENTDOMAIN"
 							printf " Checking %s/Packages.gz on each server.\n" "$entVersion"
 							printf " HTTPS response time from this router (single check).\n\n"
-							testEntwareServers
+							testEntwareMirrors
 							while :; do
 								if [ -n "$es" ]; then
 									printf "\n Select Entware server to use [1-%s r=Retest e=Exit] " "$es"
 								else
-									printf "\n Could not confirm the package index on any server.\n"
+									printf "\n Could not confirm the package index on any server.\n\n"
 									printf " [r=Retest e=Exit] "
 								fi
 								IFS= read -r selection || break
 								case "$selection" in
 									[Rr])
 										printf "\n Retesting servers...\n\n"
-										testEntwareServers
+										testEntwareMirrors
 										;;
 									[Ee]) break ;;
 									1|2|3|4)

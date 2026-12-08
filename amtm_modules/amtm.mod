@@ -1,24 +1,23 @@
 #!/bin/sh
 #bof
 
-version=7.3
-release="November 18 2026"
+version=7.4
+release="December 08 2026"
 amtmTitle="Asuswrt-Merlin Terminal Menu"
 rd_version=1.3 # Router date keeper
 fw_version=1.4 # Firmware update notification
 wl_MD5=df39155b8ffe72c91f37247307fb031d # shared-amtm-whitelist
+amtm_mod_pub_sha256=fed415d70e860330455151a28c3d5779ae54629aeefd97b0bcb3b8e2a7a97f35
 EMAIL_DIR="${add}/mail"
 ASU_LOG="${add}"/amtmUpdate.log
 [ -f "${add}"/amtmBranch ] && . "${add}"/amtmBranch
-
-
 unset LD_LIBRARY_PATH # Workaround for Entware ELF binaries compiled with RUNPATH, thanks @Martinski
 
 # Begin updates for /usr/sbin/amtm
 r_m(){ [ -f "${add}/$1" ] && rm -f "${add}/$1";}
-s_d_u(){ case "$amtmBranch" in LOCAL)amtmURL=http://diversion.test/amtm_fw;brTxt=$amtmBranch;;BETA)amtmURL=https://diversion.ch/amtm_fw_beta;brTxt=$amtmBranch;;*)amtmURL=https://fwupdate.asuswrt-merlin.net/amtm_fw;brTxt=;;esac;};s_d_u
+s_d_u(){ case "$amtmBranch" in LOCAL)amtmURL=http://diversion.arpa/amtm_fw;brTxt=$amtmBranch;;BETA)amtmURL=https://diversion.ch/amtm_fw_beta;brTxt=$amtmBranch;;*)amtmURL=https://fwupdate.asuswrt-merlin.net/amtm_fw;brTxt=;;esac;};s_d_u
 amtmRev="${amtmRev:-0}"
-if [ "$amtmRev" -lt 9 ]; then
+if [ "$amtmRev" -lt 10 ]; then
 	if [ "$amtmRev" = 1 ]; then g_m amtm_rev1.mod include; elif [ "$amtmRev" -ge 2 ]; then r_m amtm_rev1.mod; fi
 	if [ "$amtmRev" -le 3 ]; then g_m amtm_rev3.mod include; elif [ "$amtmRev" -gt 3 ]; then r_m amtm_rev3.mod; fi
 	if [ "$amtmRev" = 4 ]; then	g_m amtm_rev4.mod include; elif [ "$amtmRev" -gt 4 ]; then r_m amtm_rev4.mod; fi
@@ -26,6 +25,7 @@ if [ "$amtmRev" -lt 9 ]; then
 	if [ "$amtmRev" = 6 ]; then g_m amtm_rev6.mod include; elif [ "$amtmRev" -gt 6 ]; then r_m amtm_rev6.mod; fi
 	if [ "$amtmRev" = 7 ]; then g_m amtm_rev7.mod include; elif [ "$amtmRev" -gt 7 ]; then r_m amtm_rev7.mod; fi
 	if [ "$amtmRev" = 8 ]; then g_m amtm_rev8.mod include; elif [ "$amtmRev" -gt 8 ]; then r_m amtm_rev8.mod; fi
+	if [ "$amtmRev" = 9 ]; then g_m amtm_rev9.mod include; elif [ "$amtmRev" -gt 9 ]; then r_m amtm_rev9.mod; fi
 fi
 # End updates for /usr/sbin/amtm
 
@@ -43,9 +43,15 @@ ascii_logo(){
 about_amtm(){
 	p_e_l
 	echo " amtm, the $amtmTitle
+
  Version $version (built-in firmware version), released on $release
  amtm firmware file revision: $amtmRev
- Device operation mode NVRAM setting: sw_mode: $(nvram get sw_mode), wlc_psta: $(nvram get wlc_psta)
+
+ amtm SHA-256 Signature:
+ $(openssl dgst -sha256 "${add}/a_fw/amtm.mod" | awk '{print $NF}')
+
+ Public Key:
+ $(cat ${add}/a_fw/amtm.mod.pub)
 
  amtm is a front end that manages popular scripts
  for wireless routers running Asuswrt-Merlin firmware.
@@ -56,10 +62,12 @@ about_amtm(){
  Proudly coded by thelonelycoder:
  Copyright (c) 2016-2066 thelonelycoder - All Rights Reserved
  https://www.snbforums.com/members/thelonelycoder.25480
- https://diversion.ch/amtm.html
+ https://diversion.ch
+ https://github.com/decoderman/amtm
 
  Contributors: Adamm, ColinTaylor, Martineau, Stuart MacDonald,
- RavenSystem, orionstar, Martinski
+ RavenSystem, orionstar, Martinski and more:
+ https://github.com/decoderman/amtm/graphs/contributors?all=1
 
  amtm is free to use under the GNU General
  Public License, version 3 (GPL-3.0).
@@ -82,6 +90,7 @@ tpu_check(){ rm -f /tmp/amtmNodeUpdate;su=1;suUpd=0;updErr=;tpu=1;> /tmp/amtm-tp
 upd_check(){ su=1;suUpd=0;updErr=;tpu=1;updcheck=1;rm -f /tmp/amtmNodeUpdate;echo "Available script updates:" >/tmp/amtm-tpu-check;update_amtm;show_amtm;}
 auto_script_update(){ trim_file "$ASU_LOG";set_vars;unset scriptUpd auUPD;rm -f "${add}"/availUpd.txt /tmp/amtmNodeUpdate;autoupdate=1;checkAUenabled=1;allowUpdateNodes=1;show_amtm >/dev/null 2>&1;}
 trim_file(){ if [ -f "$1" ] && [ "$(wc -c < $1)" -gt "100000" ]; then sed -i '1,100d' "$1"; [ -n "$(tail -c1 "$1")" ] && echo >> "$1";sed -i "1s/^/Truncated log file, size over 100KB, on $(date)\n\n/" "$1";fi;}
+
 v_c(){
 	local v1 v2 v3 v4
 	OIFS="$IFS"; IFS="."
@@ -94,11 +103,137 @@ v_c(){
 	printf "%d%03d%03d%03d\n" "${v1:-0}" "${v2:-0}" "${v3:-0}" "${v4:-0}"
 }
 
+g_s_f(){
+	[ -f "${add}/a_fw/amtm.mod.sig" ] && rdl=re
+	g_m amtm.mod new "/tmp"
+	p="${add}/a_fw/amtm.mod.pub.tmp"
+	if [ ! -f "${add}/a_fw/amtm.mod.pub" ]; then
+		g_m amtm.mod.pub new "${add}/a_fw"
+	elif [ -f "${add}/a_fw/amtm.mod.pub" -a "$(grep ^amtm_mod_pub_sha256= "/tmp/amtm.mod" | cut -d'=' -f2)" != "$(openssl dgst -sha256 "${add}/a_fw/amtm.mod.pub" | awk '{print $NF}')" ]; then
+		a_m "${R} ! Signature public key has changed${NC}"
+		a_m "${R} ! Check diversion.ch if a new key was issued${NC}"
+		a_m " - ${GN}The current amtm SHA-256 Signature is shown in\\n   option a in amtm${NC}\\n"
+		g_m amtm.mod.pub new "${add}/a_fw"
+	else
+		p="${add}/a_fw/amtm.mod.pub"
+	fi
+
+	g_m amtm.mod.sig new "${add}/a_fw"
+	g_m amtm.modules.sig new "${add}/a_fw"
+	g_m amtm.modules.hash new "${add}/a_fw"
+
+	a_m "\\n   Starting file verification"
+
+	s="${add}/a_fw/amtm.modules.sig.tmp"
+	h="${add}/a_fw/amtm.modules.hash.tmp"
+	t=/tmp/amtm.modules.sha256
+
+	if [ -f "$p" -a -f "$s" -a -f "$h" ]; then
+		openssl base64 -d -in $s -out $t >/dev/null 2>&1
+		if [ -s "$t" ]; then
+			if openssl dgst -sha256 -verify $p -signature $t $h >/dev/null 2>&1; then
+				mv -f "$p" "${add}/a_fw/amtm.mod.pub"
+				mv -f "$s" "${add}/a_fw/amtm.modules.sig"
+				mv -f "$h" "${add}/a_fw/amtm.modules.hash"
+				a_m " - Signature amtm.modules ${GN}verified${NC}"
+			else
+				a_m " - Signature amtm.modules ${R}rejected${NC}"
+			fi
+		else
+			a_m " - Signature amtm.modules ${R}base64 failed${NC}"
+		fi
+	else
+		a_m " - Signature amtm.modules ${R}missing${NC}"
+	fi
+	rm -f $t
+
+	. "${add}"/a_fw/amtm.modules.hash
+	file=amtm.mod
+	[ "$(md5sum "/tmp/amtm.mod" | awk '{print $1}')" = "$(eval "echo \${${file%.*}}")" ] && OK=" ${GN}hash-OK${NC}" || OK=" ${R}hash-NOK${NC}"
+	a_m " - Module ${GN}$file${NC} ${rdl}downloaded$OK"
+	mv -f /tmp/amtm.mod "${add}/a_fw"
+
+	rdl=
+
+	p="${add}/a_fw/amtm.mod.pub"
+	s="${add}/a_fw/amtm.mod.sig.tmp"
+	h="${add}/a_fw/amtm.mod"
+	t=/tmp/amtm.mod.sha256
+
+	if [ -f "$p" -a -f "$s" -a -f "$h" ]; then
+		openssl base64 -d -in $s -out $t >/dev/null 2>&1
+		if [ -s "$t" ]; then
+			if openssl dgst -sha256 -verify $p -signature $t $h >/dev/null 2>&1; then
+				mv -f "$s" "${add}/a_fw/amtm.mod.sig"
+				a_m " - Signature amtm.mod ${GN}verified${NC}"
+			else
+				a_m " - Signature amtm.mod ${R}rejected${NC}"
+			fi
+		else
+			a_m " - Signature amtm.mod ${R}base64 failed${NC}"
+		fi
+	else
+		a_m " - Signature amtm.mod ${R}missing${NC}"
+	fi
+	rm -f $t
+}
+
+v_sig(){
+	p="${add}/a_fw/amtm.mod.pub"
+	s="${add}/a_fw/amtm.mod.sig"
+	h="${add}/a_fw/amtm.mod"
+	t=/tmp/amtm.mod.sha256
+
+	if [ -f "$p" -a -f "$s" -a -f "$h" ]; then
+		openssl base64 -d -in $s -out $t >/dev/null 2>&1
+		if [ -s "$t" ]; then
+			if openssl dgst -sha256 -verify $p -signature $t $h >/dev/null 2>&1; then
+				amtmSig=verified
+			else
+				amtmSig=rejected
+			fi
+		else
+			amtmSig=base64_failed
+		fi
+	else
+		amtmSig=missing
+	fi
+	rm -f $t
+
+	p="${add}/a_fw/amtm.mod.pub"
+	s="${add}/a_fw/amtm.modules.sig"
+	h="${add}/a_fw/amtm.modules.hash"
+	t=/tmp/amtm.modules.sha256
+
+	if [ -f "$p" -a -f "$s" -a -f "$h" ]; then
+		openssl base64 -d -in $s -out $t >/dev/null 2>&1
+		if [ -s "$t" ]; then
+			if openssl dgst -sha256 -verify $p -signature $t $h >/dev/null 2>&1; then
+				. "$h"
+				for i in $(find "$add" -name "*.mod"); do
+					file_count=$((file_count + 1))
+					file=$(echo $i | sed 's/-/_/g')
+					file=${file##*/}
+					if [ "$(md5sum "$i" | awk '{print $1}')" = "$(eval "echo \${${file%.*}}")" ]; then
+						md5_count=$((md5_count + 1))
+					fi
+				done
+				[ "$file_count" -eq "$md5_count" ] && ModSig=verified || ModSig=rejected
+			else
+				ModSig=rejected
+			fi
+		else
+			ModSig=base64_failed
+		fi
+	else
+		ModSig=missing
+	fi
+	rm -f $t
+}
+
 g_i_m(){
 	for i in "$1"/*; do
-		if [ -d "$i" ]; then
-			g_i_m "$i"
-		elif [ "${i##*.}" = mod ]; then
+		if [ ! -d "$i" -a "${i##*.}" = mod ]; then
 			rdl=re
 			g_m "${i##*/}" new
 		fi
@@ -129,6 +264,8 @@ fi
 # Remove now unsupported .mod file
 r_m x3mRouting.mod
 
+[ ! -f "${add}/a_fw/amtm.mod.pub" ] && g_s_f
+
 show_amtm(){
 	# Correct invalid HDD Hibernation value during swap file creation from 0 to 300
 	if [ "$(nvram get usb_idle_timeout)" = 0 ]; then
@@ -157,7 +294,13 @@ show_amtm(){
 	if [ -z "$updcheck" ]; then
 		echo
 		clear
-		printf "${R_BG}%-27s%s\\n\\n" " amtm $version $brTxt" "by thelonelycoder ${NC}"
+		[ -z "$amtmSig" -o -z "$ModSig" ] && v_sig
+		[ "$amtmSig" = "verified" ] && validation="${GN}$amtmSig${NC}" || validation="${R}$amtmSig${NC}"
+		[ "$ModSig" = "verified" ] && modvalidation="Modules ${GN}$ModSig${NC}" || modvalidation="Modules ${R}$ModSig${NC}"
+
+		printf "${R_BG}%-27s%s\\n" " amtm $version $brTxt" "by thelonelycoder ${NC}"
+		printf " Signature amtm $validation, $modvalidation\\n\\n"
+
 		nv_odmpid="$(nvram get odmpid)"
 		[ -z "$nv_odmpid" ] && model="$(nvram get productid)" || model="$nv_odmpid"
 		extendno="$(nvram get extendno)"
@@ -638,6 +781,7 @@ EOF
 						esac
 					done
 					a_m "$amtmUpdText"
+					g_s_f
 					g_i_m "${add}"
 					[ -s "${add}"/availUpd.txt ] && . "${add}"/availUpd.txt
 					if [ "$amtmUpdate" ] && [ "$amtmMD5" != "$(md5sum "${add}"/a_fw/amtm.mod | awk '{print $1}')" ]; then
@@ -650,6 +794,7 @@ EOF
 					updcheck=1
 					printf "$(date +"%b %d %Y %T") Automatic update of amtm\\n" | tee -a "$ASU_LOG"
 					[ "$scriptUpd" = 1 ] && echo "set_vars;scriptUpd=1;auUPD=1;autoupdate=1" >/tmp/amtmscriptUpd
+					g_s_f
 					g_i_m "${add}"
 					if [ "$updErr" = 1 ]; then
 						printf "amtm Automatic update aborted, could not retrieve version\\n" >>"$ASU_LOG"
@@ -865,7 +1010,7 @@ EOF
 									fi
 									break;;
 			local)					# hidden, only use if you ARE thelonelycoder
-									c_url -Os http://diversion.test/verify
+									c_url -Os http://diversion.arpa/verify
 									if [ -f verify ] && grep -q '01081291' verify; then
 										. verify
 									else
@@ -1346,6 +1491,7 @@ update_amtm(){
 			else
 				a_m "force updated to $amtmRemotever"
 			fi
+			g_s_f
 			g_i_m "${add}"
 			[ -s "${add}"/availUpd.txt ] && . "${add}"/availUpd.txt
 			if [ "$amtmUpdate" ] && [ "$amtmMD5" != "$(md5sum "${add}"/a_fw/amtm.mod | awk '{print $1}')" ]; then
