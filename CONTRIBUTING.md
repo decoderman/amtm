@@ -5,7 +5,7 @@ We're thrilled that you're interested in contributing to amtm! This document pro
 amtm is licensed under GNU General Public License v3.0. Permissions of this strong copyleft license are conditioned on making available complete source code of licensed works and modifications, which include larger works using a licensed work, under the same license. Copyright and license notices must be preserved. Contributors provide an express grant of patent rights.
 
 # How Can I Contribute?
-For those wishing to contribute to amtm, please make your mods to **"amtm.mod"**, the main amtm file, or any other **existing** **"*.mod"** file in the amtm_modules folder in the "develop" branch. You may not add support for 3rd-party scripts not included in the current release of amtm. This is solely reserved to the Autor. The file amtm_fw/amtm is the skeleton file that is included in all Asuswrt-Merlin firmware releases and may only be modified by the Author. For more info, please see below:
+For those wishing to contribute to amtm, please make your mods to **"amtm.mod"**, the main amtm file, or any other **existing** **"*.mod"** file in the amtm_modules folder in the "develop" branch. You may not add support for 3rd-party scripts not included in the current release of amtm. This is solely reserved to the Author. The file amtm_fw/amtm is the skeleton file that is included in all Asuswrt-Merlin firmware releases and may only be modified by the Author. For more info, please see below:
 
 ------
 
