@@ -11,6 +11,7 @@ Starting with Asuswrt-Merlin 384.15, amtm is included in the firmware.
 See the Asuswrt-Merlin wiki for the [usage of this firmware version](https://github.com/Asuswrt-Merlin/asuswrt-merlin.ng/wiki/AMTM).
 
 News and more about amtm at [The home of amtm and Diversion](https://diversion.ch).
+
 Discussion about [amtm - the Asuswrt-Merlin Terminal Menu](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=16).
 
 **Note that amtm file serving is hosted on the [amtm and Diversion website](https://diversion.ch)**.
@@ -43,40 +44,39 @@ amtm
 |--------|------------|------|
 | Diversion | thelonelycoder | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=10&starter_id=25480) |
 | Skynet | Adamm | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=14) |
-| Skynet Zero | underdose | [Link](https://www.snbforums.com/threads/skynet-zero-a-swapless-fork-of-skynet.97604/) |
 | FlexQoS | dave14305, AMTM-OSR team | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=8&starter_id=58901) |
 | YazFi | Jack Yaz, AMTM-OSR team | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=13&starter_id=53009) |
 | scribe | cmkelley, AMTM-OSR team | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=7) |
+| ASN Manager - Advanced Policy-Based Routing for Asuswrt-Merlin | NoName79 | [Link](https://www.snbforums.com/threads/97832/) |
 | unbound Manager | Martineau | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=5) |
+| MerlinAU Firmware Auto-Updater | ExtremeFiretop | [Link](https://www.snbforums.com/threads/introducing-merlinau-the-ultimate-firmware-auto-updater-addon.88577/) |
+| IOCMON - Asuswrt-Merlin Security Intelligence Monitor | Viktor Jaep | [Link](https://www.snbforums.com/threads/97925/) |
+| SendEmail - Script Tool to Send Email Notifications | Martinski | [Link](https://www.snbforums.com/threads/97946/) |
 | connmon | Jack Yaz, AMTM-OSR team | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=18&starter_id=53009) |
+| Vnstat | dev_null, AMTM-OSR team | [Link](https://www.snbforums.com/threads/beta-2-vnstat-on-merlin-ui-cli-and-email-data-use-monitoring-with-full-install-and-menu.70727/) |
+| RTRMON | Viktor Jaep | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/) |
+| KILLMON | Viktor Jaep | [Link](https://www.snbforums.com/threads/killmon-v1-05-feb-20-2023-ip4-ip6-vpn-kill-switch-monitor-configurator.81758/) |
+| BACKUPMON | Viktor Jaep | [Link](https://www.snbforums.com/threads/backupmon-v1-22-oct-2-2023-backup-restore-your-router-jffs-nvram-external-usb-drive.86645/) |
 | ntpMerlin | Jack Yaz, AMTM-OSR team | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=22&starter_id=53009) |
 | scMerlin | Jack Yaz, AMTM-OSR team | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=23&starter_id=53009) |
 | spdMerlin | Jack Yaz, AMTM-OSR team | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=19&starter_id=53009) |
+| WXMON Localized Weather Monitoring | Viktor Jaep | [Link](https://www.snbforums.com/threads/release-wxmon-v2-1-1-jul-3-2025-localized-weather-monitoring-extended-forecasts-including-aviation-metars-and-tafs-us-global.83479/) |
+| Wireless Report for AiMesh | JB_1366 | [Link](https://www.snbforums.com/threads/wireless-report-for-aimesh-v1-3-6-apr-11-2026.96861/) |
 | uiDivStats | Jack Yaz, AMTM-OSR team | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=15&starter_id=53009) |
 | uiScribe | Jack Yaz, AMTM-OSR team | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=24&starter_id=53009) |
-| DNSCrypt | bigeyes0x0, SomeWhereOverTheRainBow | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=29&starter_id=64179) |
 | YazDHCP | Jack Yaz, AMTM-OSR team | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=31&starter_id=53009) |
-| Vnstat | dev_null, AMTM-OSR team | [Link](https://www.snbforums.com/threads/beta-2-vnstat-on-merlin-ui-cli-and-email-data-use-monitoring-with-full-install-and-menu.70727/) |
-| WireGuard Session Manager | Martineau | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=32&starter_id=13215) |
-| Asuswrt-Merlin-AdGuardHome-Installer | SomeWhereOverTheRainBow | [Link](https://www.snbforums.com/threads/new-release-asuswrt-merlin-adguardhome-installer.76506/) |
-| VPNMON-R3 | Viktor Jaep | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=36) |
-| RTRMON | Viktor Jaep | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/) |
-| WICENS | Maverickcdn | [Link](https://www.snbforums.com/threads/wicens-wan-ip-change-email-notification-script.69294/) |
-| KILLMON | Viktor Jaep | [Link](https://www.snbforums.com/threads/killmon-v1-05-feb-20-2023-ip4-ip6-vpn-kill-switch-monitor-configurator.81758/) |
-| Dual WAN Failover | Ranger802004 | [Link](https://www.snbforums.com/threads/dual-wan-failover-v2-0-2-release.83674/) |
-| BACKUPMON | Viktor Jaep | [Link](https://www.snbforums.com/threads/backupmon-v1-22-oct-2-2023-backup-restore-your-router-jffs-nvram-external-usb-drive.86645/) |
-| Domain-based VPN Routing | Ranger802004 | [Link](https://www.snbforums.com/threads/domain-based-vpn-routing-script.79264/) |
-| MerlinAU Firmware Auto-Updater | ExtremeFiretop | [Link](https://www.snbforums.com/threads/introducing-merlinau-the-ultimate-firmware-auto-updater-addon.88577/) |
-| TAILMON Tailscale installer | Viktor Jaep | [Link](https://www.snbforums.com/threads/release-tailmon-v1-0-8-may-3-2024-wireguard-based-tailscale-installer-configurator-and-monitor.89860/) |
-| WXMON Localized Weather Monitoring | Viktor Jaep | [Link](https://www.snbforums.com/threads/release-wxmon-v2-1-1-jul-3-2025-localized-weather-monitoring-extended-forecasts-including-aviation-metars-and-tafs-us-global.83479/) |
 | ModSyslogUI System Log page UI filtering | kstamand | [Link](https://www.snbforums.com/threads/modsyslogui-v1-0-1-update-add-on-providing-system-log-page-ui-filtering-capabilities.96496/) |
 | Unbound Stats for Asuswrt-Merlin | juched78, Martinski | [Link](https://www.snbforums.com/threads/unbound-stats-for-asuswrt-merlin-v1-4-6-2026-mar-28-generate-stats-for-unbound.95533/) |
-| Wireless Report for AiMesh | JB_1366 | [Link](https://www.snbforums.com/threads/wireless-report-for-aimesh-v1-3-6-apr-11-2026.96861/) |
+| Asuswrt-Merlin-AdGuardHome-Installer | SomeWhereOverTheRainBow | [Link](https://www.snbforums.com/threads/new-release-asuswrt-merlin-adguardhome-installer.76506/) |
+| WICENS | Maverickcdn | [Link](https://www.snbforums.com/threads/wicens-wan-ip-change-email-notification-script.69294/) |
+| Dual WAN Failover | Ranger802004 | [Link](https://www.snbforums.com/threads/dual-wan-failover-v2-0-2-release.83674/) |
 | Knock - Router Commands for non-admin users | rung | [Link](https://www.snbforums.com/threads/knock-v2-0-updated-1may2026-router-commands-for-non-admin-users.96390/) |
 | Auto SSH-Key - SSH Keygen for AiMesh devices | JB_1366 | [Link](https://www.snbforums.com/threads/97834/) |
-| IOCMON - Asuswrt-Merlin Security Intelligence Monitor | Viktor Jaep | [Link](https://www.snbforums.com/threads/97925/) |
-| SendEmail - Script Tool to Send Email Notifications | Martinski | [Link](https://www.snbforums.com/threads/97946/) |
-| ASN Manager - Advanced Policy-Based Routing for Asuswrt-Merlin | NoName79 | [Link](https://www.snbforums.com/threads/97832/) |
+| VPNMON-R3 | Viktor Jaep | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=36) |
+| Domain-based VPN Routing | Ranger802004 | [Link](https://www.snbforums.com/threads/domain-based-vpn-routing-script.79264/) |
+| WireGuard Session Manager | Martineau | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=32&starter_id=13215) |
+| DNSCrypt | bigeyes0x0, SomeWhereOverTheRainBow | [Link](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=29&starter_id=64179) |
+| TAILMON Tailscale installer | Viktor Jaep | [Link](https://www.snbforums.com/threads/release-tailmon-v1-0-8-may-3-2024-wireguard-based-tailscale-installer-configurator-and-monitor.89860/) |
 | Arteria - Live, animated map of your network’s traffic (AiMesh aware) | Scoty | [Link](https://www.snbforums.com/threads/98274/) |
 | WiFi Insight - Asuswrt-Merlin WiFI Channel monitor | Scoty | [Link](https://www.snbforums.com/threads/98228/) |
 
@@ -105,4 +105,5 @@ amtm also offers an interface for managing a number of other features:
 
 Feel free to visit and contribute to the AMTM Orphaned Script Revival repo [AMTM-OSR](https://github.com/AMTM-OSR).
 
-[![amtm 6.7.2](https://cdn.imgchest.com/files/33d1eea4ed17.png "amtm 6.7.2")](https://cdn.imgchest.com/files/33d1eea4ed17.png "amtm 6.7.2")
+## Screenshot amtm 7.4 ##
+[![amtm 7.4](https://cdn.imgchest.com/files/c47eb8ddf485.png "amtm 7.4")](https://cdn.imgchest.com/files/c47eb8ddf485.png "amtm 7.4")
