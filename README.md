@@ -1,6 +1,8 @@
 ## amtm - the Asuswrt-Merlin Terminal Menu
 
-amtm is a shell-based front end that manages popular scripts for wireless routers running [Asuswrt-Merlin](https://github.com/RMerl) firmware.
+amtm is a shell-based front end that manages popular scripts for wireless routers running [Asuswrt-Merlin](https://github.com/Asuswrt-Merlin) firmware.
+
+> **License:** GPLv3 with additional terms (§7c/§7e) — see [`NOTICE.md`](./NOTICE.md). The code is free to fork and modify; the name **amtm** is reserved for this project — see [`TRADEMARK.md`](./TRADEMARK.md) before publishing a rebrand or fork.
 
 Starting with Asuswrt-Merlin 384.15, amtm is included in the firmware.
 
@@ -8,10 +10,10 @@ Starting with Asuswrt-Merlin 384.15, amtm is included in the firmware.
 
 See the Asuswrt-Merlin wiki for the [usage of this firmware version](https://github.com/Asuswrt-Merlin/asuswrt-merlin.ng/wiki/AMTM).
 
-News and more about amtm at [Diversion - the Router Adblocker](https://diversion.ch).
+News and more about amtm at [The home of amtm and Diversion](https://diversion.ch).
 Discussion about [amtm - the Asuswrt-Merlin Terminal Menu](https://www.snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=16).
 
-**Note that amtm is hosted on the Diversion Server**.
+**Note that amtm file serving is hosted on the [amtm and Diversion website](https://diversion.ch)**.
 
 amtm v7.4 SHA-256 hash:
 ```Shell
@@ -99,7 +101,7 @@ amtm also offers an interface for managing a number of other features:
 | Scripts update notification | thelonelycoder
 | Automatic 3rd-party script updates | thelonelycoder
 | Add up to eight of your own personal scripts to the amtm menu | thelonelycoder
-| Automatic AiMesh Node (script) updates | thelonelycoder 
+| Automatic AiMesh Node (script) updates | thelonelycoder
 
 Feel free to visit and contribute to the AMTM Orphaned Script Revival repo [AMTM-OSR](https://github.com/AMTM-OSR).
 
