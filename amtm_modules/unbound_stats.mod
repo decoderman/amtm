@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 unbound_stats_installed(){
 	scriptgrep=' SCRIPT_VERSION='
 	if [ "$su" = 1 ]; then
@@ -36,7 +37,7 @@ install_unbound_stats(){
 	printf " Regular contributor: Martinski\\n snbforums.com/threads/95533/\\n"
 	c_d
 	if [ -f /jffs/addons/unbound/unbound_manager.sh ]; then
-		c_url https://raw.githubusercontent.com/juched78/Unbound-Asuswrt-Merlin/master/unbound_stats.sh -o /jffs/addons/unbound/unbound_stats.sh && chmod 755 /jffs/addons/unbound/unbound_stats.sh && /jffs/addons/unbound/unbound_stats.sh install
+		a_i https://raw.githubusercontent.com/juched78/Unbound-Asuswrt-Merlin/master/unbound_stats.sh /jffs/addons/unbound/unbound_stats.sh && chmod 755 /jffs/addons/unbound/unbound_stats.sh && /jffs/addons/unbound/unbound_stats.sh install
 	else
 		am=;show_amtm " Unbound Stats requires unbound Manager installed."
 	fi

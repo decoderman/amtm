@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 vpnmon_installed(){
 	localVother="$(grep ^version "$scriptloc" | awk '{print $1}' | sed -e 's/version=//;s/"//g')"
 	if [ "$su" = 1 ]; then
@@ -37,7 +38,7 @@ install_vpnmon(){
 	printf " This installs VPNMON-R3 - Monitor WAN,\\n Dual WAN or VPN Health & Reset Multiple VPN\\n Connections on your router.\\n\\n"
 	printf " Author: Viktor Jaep\\n snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=36\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/ViktorJp/VPNMON-R3/main/vpnmon-r3.sh -o /jffs/scripts/vpnmon-r3.sh && chmod 755 /jffs/scripts/vpnmon-r3.sh && /jffs/scripts/vpnmon-r3.sh -setup
+	a_i https://raw.githubusercontent.com/ViktorJp/VPNMON-R3/main/vpnmon-r3.sh /jffs/scripts/vpnmon-r3.sh && chmod 755 /jffs/scripts/vpnmon-r3.sh && /jffs/scripts/vpnmon-r3.sh -setup
 	sleep 2
 	if [ -f /jffs/scripts/vpnmon-r3.sh ]; then
 		show_amtm " VPNMON-R3 installed"

@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 scribe_installed(){
 	scriptgrep='^scribe_ver=\| scribe_ver='
 	if [ "$su" = 1 ]; then
@@ -30,7 +31,7 @@ install_scribe(){
 	printf " This script is now maintained by the AMTM-OSR team,\\n the AMTM Orphaned Script Revival repository.\\n"
 	printf " Visit and learn more about their mission here:\\n https://github.com/AMTM-OSR\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/AMTM-OSR/scribe/master/scribe.sh -o /jffs/scripts/scribe && chmod 0755 /jffs/scripts/scribe && /jffs/scripts/scribe install
+	a_i https://raw.githubusercontent.com/AMTM-OSR/scribe/master/scribe.sh /jffs/scripts/scribe && chmod 0755 /jffs/scripts/scribe && /jffs/scripts/scribe install
 	sleep 2
 	if [ -f /jffs/scripts/scribe ]; then
 		show_amtm " scribe installed"

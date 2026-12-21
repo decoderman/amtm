@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 tailmon_installed(){
 	localVother="$(grep ^version "$scriptloc" | sed -e 's/version=//;s/"//g')"
 	if [ "$su" = 1 ]; then
@@ -36,7 +37,7 @@ install_tailmon(){
 	printf " This installs TAILMON - WireGuard-based Tailscale\\n installer, configurator and monitor on your router.\\n\\n"
 	printf " Author: Viktor Jaep\\n snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=45\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/ViktorJp/TAILMON/master/tailmon.sh -o /jffs/scripts/tailmon.sh && chmod a+rx /jffs/scripts/tailmon.sh && /jffs/scripts/tailmon.sh -setup
+	a_i https://raw.githubusercontent.com/ViktorJp/TAILMON/master/tailmon.sh /jffs/scripts/tailmon.sh && chmod a+rx /jffs/scripts/tailmon.sh && /jffs/scripts/tailmon.sh -setup
 
 	sleep 2
 	if [ -f /jffs/scripts/tailmon.sh ]; then

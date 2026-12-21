@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof 
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 Diversion_installed(){
 	[ -f "${add}"/diversion.mod ] && rm -rf "${add}"/diversion.mod
 	localVother="$(grep ^VERSION "$scriptloc" | cut -d'=' -f2)"
@@ -45,7 +46,7 @@ install_Diversion(){
 		LOCAL) 	remoteurl="http://diversion.arpa/install";;
 		*) 		remoteurl="https://diversion.ch/install";;
 	esac
-	c_url -Os "$remoteurl" && sh install
+	a_i "$remoteurl" install && sh install
 	sleep 2
 	if [ -f /opt/bin/diversion ]; then
 		show_amtm " Diversion installed"

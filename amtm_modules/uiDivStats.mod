@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 uiDivStats_installed(){
 	scriptgrep=' SCRIPT_VERSION='
 	if [ "$su" = 1 ]; then
@@ -32,7 +33,7 @@ install_uiDivStats(){
 	c_d
 
 	if [ -f /opt/bin/diversion ]; then
-		c_url https://raw.githubusercontent.com/AMTM-OSR/uiDivStats/master/uiDivStats.sh -o "/jffs/scripts/uiDivStats" && chmod 0755 /jffs/scripts/uiDivStats && /jffs/scripts/uiDivStats install
+		a_i https://raw.githubusercontent.com/AMTM-OSR/uiDivStats/master/uiDivStats.sh "/jffs/scripts/uiDivStats" && chmod 0755 /jffs/scripts/uiDivStats && /jffs/scripts/uiDivStats install
 		sleep 2
 	else
 		am=;show_amtm " uiDivStats installation failed,\\n Diversion is not installed"

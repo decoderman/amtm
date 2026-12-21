@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 wireguard_manager_installed(){
 	localVother="$(grep '^VERSION="v' "$scriptloc" | sed -e 's/VERSION=//;s/"//g')"
 	scriptgrep='^VERSION="v'
@@ -33,7 +34,7 @@ install_wireguard_manager(){
 	printf " Author: Martineau\\n snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=32\\n\\n"
 	printf " Contributors: odkrys, Torson, ZebMcKayhan, jobhax,\\n elorimer, Sh0cker54, here1310, defung, The Chief\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/MartineauUK/wireguard/main/wg_manager.sh --create-dirs -o /jffs/addons/wireguard/wg_manager.sh && chmod 755 /jffs/addons/wireguard/wg_manager.sh && /jffs/addons/wireguard/wg_manager.sh install
+	a_i https://raw.githubusercontent.com/MartineauUK/wireguard/main/wg_manager.sh /jffs/addons/wireguard/wg_manager.sh && chmod 755 /jffs/addons/wireguard/wg_manager.sh && /jffs/addons/wireguard/wg_manager.sh install
 	sleep 2
 	if [ -f /jffs/addons/wireguard/wg_manager.sh ]; then
 		show_amtm " WireGuard Session Manager installed"

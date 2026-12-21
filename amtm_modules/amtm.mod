@@ -474,7 +474,7 @@ EOF
 						fi
 						if [ -f /tmp/amtm-autoupdate ]; then
 							logger -t "amtm autoupdate" "End update check"
-							rm -f /tmp/amtm-autoupdate
+							rm -f /tmp/amtm-autoupdate;sg_z
 							unset autoupdate checkAUenabled;exit 0
 						fi
 						if [ "$autoupdate" ]; then
@@ -725,6 +725,7 @@ EOF
 	if [ "$auUPD" ]; then
 		unset scriptUpd auUPD su suUpd am tpText tpw autoupdate
 		a_m " Script(s) have been automatically\\n updated by amtm."
+		sg_n;sg_z
 	fi
 	unset ss atii upd
 	if [ "$su" = 1 ]; then
@@ -734,6 +735,7 @@ EOF
 			if [ "$amtmUpd" -gt 0 ]; then
 				if [ -z "$autoupdate" ]; then
 					p_e_l
+					[ -s "$sgD/n" ] && sed "s/^/ ${R}! /;s/\$/${NC}/" "$sgD/n" && echo
 					if [ "$suUpd" = 1 -a "$scriptUpd" = 1 ]; then
 						printf " $tpText\\n\\n Scripts with update versions marked\\n with * can be updated directly with amtm.\\n"
 						p_e_l
@@ -865,6 +867,7 @@ EOF
 	unset sfp dfc
 	rm -f /tmp/amtm-dl
 
+	[ -t 0 ] && [ -z "$sgNs" ] && sg_n
 	if [ "$1" = menu -a -z "$am" ] && [ -z "$MD5Show" -a -z "$NoMD5" ]; then
 		p_e_l
 	else
@@ -1215,10 +1218,10 @@ auto_script_updates(){
 		printf "\\n 1. Set Automatic Script update schedule\\n"
 	fi
 
-	printf " 2. Disable/Enable amtmupdate for scripts in amtm\\n 3. View amtmupdate log\\n 4. Reset supported scripts list\\n"
+	printf " 2. Disable/Enable amtmupdate for scripts in amtm\\n 3. View amtmupdate log\\n 4. Reset supported scripts list\\n 5. Add-on signatures\\n"
 
 	while true; do
-		printf "\\n Enter selection [1-4 e=Exit] ";read -r continue
+		printf "\\n Enter selection [1-5 e=Exit] ";read -r continue
 		case "$continue" in
 			1)		p_e_l
 					printf " Automatic Script update schedule options\\n\\n$asuChkTxt"
@@ -1296,6 +1299,7 @@ auto_script_updates(){
 					r_m amtmUpdateScripts
 					auto_script_updates
 					break;;
+			5)		sg_m;auto_script_updates silent;break;;
 			[Ee])	break;;
 			*)		printf "\\n input is not an option\\n";;
 		esac
@@ -1328,6 +1332,311 @@ asu_check(){
 	fi
 }
 
+# Signatures of 3rd-party scripts: checked before amtm installs or updates them
+sgD="${add}/sig"
+sg_o(){ [ -x /usr/sbin/openssl ] && sgO=/usr/sbin/openssl || sgO=openssl;$sgO pkeyutl -help 2>&1 | grep -q rawin && sgR=1 || sgR=;}
+sg_h(){ $sgO dgst -sha256 "$1" 2>/dev/null | sed 's/.*= *//';}
+sg_f(){ sed '1d;$d' "$1" | tr -d '\r\n ' | $sgO dgst -sha256 | sed 's/.*= *//';}
+sg_id(){ sgI="${1#*://*/}";sgI="${sgI%%/*}/$(echo "${sgI#*/}" | cut -d/ -f1)/${1##*/}";}
+sg_g(){ awk -v i="$sgI" '$1==i{print $2,$3}' "$sgD/$1" 2>/dev/null;}
+sg_s(){ if cmp -s "$1" "$2" || [ ! -s "$1" -a ! -f "$2" ]; then :;elif cp "$1" "$2.t" && cmp -s "$1" "$2.t"; then mv -f "$2.t" "$2";else rm -f "$2.t";fi;rm -f "$1";}
+sg_w(){ local t=/tmp/amtm_sgw.$$;rm -f $t;(set -C;{ awk -v i="$sgI" '$1!=i' "$sgD/$1" 2>/dev/null;[ -z "$2" ] || echo "$sgI $2";} >$t) && sg_s $t "$sgD/$1";}
+sg_d(){ local c r;rm -f "$2";c=$(c_url "$1" -o "$2" -w '%{http_code}' 2>/dev/null);r=$?;if [ $r = 0 ]; then sgG=ok;elif [ $r = 22 ] && [ "$c" = 404 -o "$c" = 410 ]; then sgG=no;else sgG=dl;fi;}
+sg_n(){ sgNs=1;[ -s "$sgD/n" ] && while read -r sgN;do a_m " ${R}! $sgN${NC}";done <"$sgD/n";}
+sg_t(){ case " $1 " in *" ${2:-x} "*|*" ${3:-x} "*) return 0;; esac;return 1;}
+sg_e(){ case "$1" in *[0-9a-f]*) return 0;; esac;return 1;}
+sg_k(){ { $sgO pkeyutl -verify -pubin -inkey "$1" -rawin -in "$3" -sigfile "$2" || $sgO dgst -sha256 -verify "$1" -signature "$2" "$3" || $sgO dgst -sha384 -verify "$1" -signature "$2" "$3" || $sgO dgst -sha512 -verify "$1" -signature "$2" "$3" || $sgO dgst -sha256 -verify "$1" -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:auto -signature "$2" "$3";} >/dev/null 2>&1;}
+sg_v(){
+	local f="$1" d=/tmp/amtm_sg.$$ b="$1" n k i s t=0 r v= hq= hm= x= gp=
+	sgS=none;sgK=;sgQ=;sgA=;sgP=;sgT=;sgE=;sgU=;sgC=
+	rm -rf $d;mkdir -m 700 $d || { sgS=chk;sgT='no work folder';return;}
+	n=$(grep -n '^#-----BEGIN SIGNATURE-----$' "$f" | tail -n1 | cut -d: -f1)
+	if [ "$n" ]; then
+		sgE=1;b=$d/b;head -n $((n-1)) "$f" >$b;tail -n +$n "$f" >$d/e
+		if grep -qv '^#' $d/e || [ "$(tail -n1 $d/e)" != '#-----END SIGNATURE-----' ] || ! cat $b $d/e | cmp -s - "$f"; then sgS=bad;sgT='its signature block holds more than comments'
+		else sed '1d;$d;s/^#//' $d/e | $sgO base64 -d >$d/s 2>/dev/null;fi
+	fi
+	awk -v d=$d '/^-----BEGIN PUBLIC KEY-----$/{c++;p=1}p&&c<9{print >(d"/k"c)}/^-----END PUBLIC KEY-----$/{p=0}' "$b"
+	for i in 1 2 3 4 5 6 7 8; do
+		k=$d/k$i;[ -s $k ] || continue
+		case $(sed -n 2p $k) in
+			MDAwCwYJYIZIAWUDBAMUAyEA*) sgP="$sgP S$(sg_f $k)";mv $k $d/q$i;hq=1;;
+			MIIKMjALBglghkgBZQMEAxMDggoh*) sgP="$sgP M$(sg_f $k)";mv $k $d/m$i;hm=1;;
+			*) s=$($sgO pkey -pubin -in $k -outform DER 2>/dev/null | $sgO dgst -sha256 | sed 's/.*= *//')
+			case $s in e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855|"") rm -f $k;continue;; esac
+			sgA="$sgA $s";echo $s >$k.f
+			case $(sed -n 2p $k) in MCowBQYDK2VwAyEA*) [ "$sgR" ] || { sgC=1;: >$k.x;continue;};; esac
+			v=1;;
+		esac
+	done
+	while [ "$sgS" != bad ]; do
+		if [ -z "$sgE" ]; then
+			grep -q '^-----BEGIN PGP PUBLIC KEY BLOCK-----' "$b" && gp=1
+			[ "$2" ] && [ "$sgA$sgP$3$gp" ] || break
+			rm -f $d/s;sg_d "$2.sig" $d/r
+			[ $sgG = dl ] && { [ "$sgA$sgP$3" ] && sgS=dl;break;}
+			grep -q 'BEGIN PGP' $d/r 2>/dev/null && { sgS=chk;sgT='GPG signature, not checkable here';break;}
+			[ -s $d/r ] && tr -d '\r\n ' <$d/r | $sgO base64 -d -A >$d/s 2>/dev/null
+		fi
+		[ -s $d/r -o -s $d/s ] || { [ $t = 1 ] && sgS=bad && sgT='the signature does not match';break;}
+		for s in $d/s $d/r; do [ -s $s ] || continue;for i in 1 2 3 4 5 6 7 8; do k=$d/k$i;[ -s $k.f ] && [ ! -f $k.x ] && sg_k $k $s "$b" && sgK=$(cat $k.f) && break 2;done;done
+		[ "$sgK" ] && { sgS=ok;break;}
+		if [ -z "$sgE" -a -s $d/r ]; then x=;case $(($(wc -c <$d/r))) in 64|128|256|384|512) ;; *) case $(dd if=$d/r bs=1 count=1 2>/dev/null) in "$(printf '\210')") x=2;; "$(printf '\211')") x=3;; "$(printf '\302')") x=23;; esac;; esac
+		for i in 2 3; do case $x in *$i*) case $(dd if=$d/r bs=1 skip=$i count=1 2>/dev/null) in "$(printf '\003')"|"$(printf '\004')"|"$(printf '\005')"|"$(printf '\006')") sgS=chk;sgT='GPG signature, not checkable here';break 2;; esac;; esac;done;fi
+		[ "$sgC" ] && { sgS=chk;sgT='Ed25519 not checkable with this OpenSSL';break;}
+		[ "$v" ] || { sgS=chk;[ "$sgC" ] && sgT='Ed25519 not checkable with this OpenSSL' || sgT='no public key in the script';break;}
+		t=$((t+1));[ $t = 1 -a -z "$sgE" ] && { sleep 2;continue;}
+		sgS=bad;sgT='the signature does not match';break
+	done
+	if [ "$sgS" != bad -a "$sgS" != dl -a -z "$sgE" ] && [ "$2" -a "$hq" ]; then
+		sg_d "$2.sig2" $d/z
+		if [ $sgG = ok ] && [ -s $d/z ]; then
+			r=1;for i in 1 2 3 4 5 6 7 8; do [ -s $d/q$i ] || continue;sg_q "$b" $d/z $d/q$i;case $? in 0) r=0;sgQ=S$(sg_f $d/q$i);break;; 2) r=2;; esac;done
+			case $r in 0) sgS=ok;; 1) sgS=bad;sgT='the post-quantum signature does not match';; *) sgU=1;sgT='post-quantum signature not checked';; esac
+		elif [ $sgG = dl ]; then sgS=dl;fi
+	fi
+	n=$(grep -n '^#-----BEGIN ML-DSA-87 SIGNATURE-----$' "$b" | tail -n1 | cut -d: -f1)
+	if [ "$sgS" = ok -a "$n" ]; then
+		if [ "$(tail -n1 "$b")" != '#-----END ML-DSA-87 SIGNATURE-----' ] || tail -n +$n "$b" | grep -qv '^#'; then sgS=bad;sgT='its post-quantum signature block holds more than comments'
+		elif [ "$hm" ] && $sgO list -signature-algorithms 2>/dev/null | grep -q ML-DSA-87; then
+			head -n $((n-1)) "$b" >$d/mb;tail -n +$((n+1)) "$b" | sed '$d;s/^#//' | $sgO base64 -d >$d/ms 2>/dev/null
+			r=;for i in 1 2 3 4 5 6 7 8; do [ -s $d/m$i ] && $sgO pkeyutl -verify -pubin -inkey $d/m$i -rawin -in $d/mb -sigfile $d/ms >/dev/null 2>&1 && r=M$(sg_f $d/m$i) && break;done
+			[ "$r" ] && sgQ=$r || { sgS=bad;sgT='the post-quantum signature does not match';}
+		elif [ "$hm" ]; then sgU=1;sgT='post-quantum signature not checkable with this OpenSSL';fi
+	fi
+	rm -rf $d
+}
+sg_q(){
+	local h z c k d=/tmp/amtm_sgq.$$ r=1
+	h=$(sg_h "$1");z=$(tr -d '\r\n ' <"$2");k=$(sed '1d;$d' "$3" | tr -d '\r\n ')
+	[ ${#k} = 68 ] && case $k in *[!A-Za-z0-9+/=]*) return 1;; esac || return 1
+	[ ${#z} = 10476 ] && case $z in *[!A-Za-z0-9+/=]*) return 1;; esac || return 1
+	c="$h $(echo "$z" | md5sum | cut -c1-32) $(sg_f "$3")"
+	grep -qx "$c" "$sgD/c" 2>/dev/null && return 0
+	rm -rf $d;mkdir -m 700 $d || return 2
+	if $sgO list -signature-algorithms 2>/dev/null | grep -qi SLH-DSA-SHA2-128s; then
+		echo "$h" >$d/m;echo "0$h" >$d/n;echo "$z" | $sgO base64 -d -A -out $d/s 2>/dev/null
+		$sgO pkeyutl -verify -pubin -inkey "$3" -rawin -in $d/m -sigfile $d/s >/dev/null 2>&1 && ! $sgO pkeyutl -verify -pubin -inkey "$3" -rawin -in $d/n -sigfile $d/s >/dev/null 2>&1 && r=0
+	fi
+	if [ $r = 1 ]; then
+		sg_a >$d/v
+		r=$(printf 'B %s\nT %s\nK %s\n' "$z" "$h" "$k" | awk -f $d/v 2>/dev/null)
+		case $r in ok) r=0;; bad) r=1;; *) r=2;; esac
+	fi
+	[ $r = 0 ] && { tail -n 19 "$sgD/c" 2>/dev/null;echo "$c";} >$d/c && sg_s $d/c "$sgD/c"
+	rm -rf $d;return $r
+}
+sg_c(){
+	local l p q s h n KS QS x=
+	sg_o;sg_id "$1";mkdir -p "$sgD";sgB=;sgL=;sgW=;rS=
+	l=$(sg_g p);p=${l% *};q=${l#* }
+	sg_v "$2" "$1" "$l"
+	rS=$sgS;rK=$sgK;rQ=$sgQ;rT=$sgT;rA=$sgA;rP=$sgP;rE=$sgE;rU=$sgU;rC=$sgC
+	[ "$rS" = none -a -z "$l" ] && return
+	[ "$rS" = dl ] && { sgB=1;sgW='signature could not be downloaded, try again later';return;}
+	rH=$(sg_h "$2")
+	iA=;iP=;s=$(sg_g s);s=${s% *};h=
+	if [ -f "$3" ]; then
+		h=$(sg_h "$3")
+		[ -z "$l" -o "$s" = "$h" ] && { sg_v "$3";iA=$sgA;iP=$sgP;}
+	fi
+	KS="${p#-} $iA";QS="${q#-} $iP"
+	case $rS in
+		bad) sgB=1
+			x=$(awk -v h=$rH '$1==h{print $2}' "$sgD/b" 2>/dev/null);n=$(date +%s)
+			if [ -z "$rE$sgY" ] && [ $((n-${x:-$n})) -lt 900 ]; then [ "$x" ] || { { tail -n 19 "$sgD/b" 2>/dev/null;echo "$rH $n";} >/tmp/amtm_sgx.$$ && sg_s /tmp/amtm_sgx.$$ "$sgD/b";};sgW='signature does not match yet, checked again later'
+			else sgL="BAD signature, $rT";fi;x=;;
+		chk) if [ "$l" ]; then sgL="signature not checkable, $rT";sg_x;else sgW="signature not checked, $rT";fi;;
+		none) sgL='signature removed';sg_x;;
+		ok) sgW=signed;[ "$rQ" ] && sgW='signed + post-quantum'
+			if sg_e "$KS$QS"; then
+				[ "$rK" ] && sg_e "$KS" && ! sg_t "$KS" "$rK" && x='signing key changed'
+				[ "$rQ" ] && sg_e "$QS" && ! sg_t "$QS" "$rQ" && x='signing key changed'
+				sg_t "$KS $QS" "$rK" "$rQ" || x='signing key changed'
+				[ -z "$x" ] && sg_e "$q" && [ -z "$rQ$rU" ] && x='post-quantum signature removed'
+				[ -z "$x" ] && sg_e "$p" && [ -z "$rK$rC" ] && x='signature removed'
+			fi
+			if [ "$x" ]; then sgL=$x;sg_x;else sg_p;fi
+			[ "$rT" ] && sgW="$sgW, $rT";;
+	esac
+	[ -n "$h" -a "$h" != "$s" ] || return
+	if [ "$h" = "$rH" -a "$rS" = ok -a -z "$sgL" ]; then sg_w s "$h";return;fi
+	[ -n "$l" -a -n "$s" ] || return
+	grep -q '^#-----BEGIN SIGNATURE-----$' "$3" || return
+	sg_v "$3"
+	if [ "$sgS" = ok ] && sg_t "$KS $QS${sgL:- $rK $rQ}" "$sgK" "$sgQ"; then [ "$sgL" ] || sg_w s "$h"
+	elif ! grep -qsx "$h" "$sgD/w"; then { tail -n 19 "$sgD/w" 2>/dev/null;echo $h;} >/tmp/amtm_sgx.$$ && sg_s /tmp/amtm_sgx.$$ "$sgD/w";sgL="${sgL:+$sgL; }installed copy changed since it was verified${sgT:+, $sgT}";fi
+}
+sg_p(){ local k=${rK:-${rC:+${p#-}}} n=${rQ:-${rU:+${q#-}}};sg_w p "${k:--} ${n:--}";sg_w k;}
+sg_x(){ sg_w k "${rK:--} ${rQ:--}";grep -qs '^sigStrict=1' "${add}"/amtmUpdate.conf && sgB=1;}
+sg_l(){ mkdir -p "$sgD";logger -t amtm "$scriptname: $1";a_m " ${R}! $scriptname: $1${NC}";grep -qsF "$scriptname: $1" "$sgD/n" || { echo "$(date +"%b %d %Y %T") $scriptname: $1" >>"$sgD/n";sg_y "$scriptname signature warning" "$scriptname: $1";};}
+sg_y(){
+	local b=/tmp/amtm_sgm.$$
+	[ -f "$EMAIL_DIR/email.conf" -a -f "$EMAIL_DIR/emailpw.enc" ] && ! grep -qs '^sigMail=0' "${add}"/amtmUpdate.conf || return 0
+	(unset IFS;. "$EMAIL_DIR/email.conf";rm -f $b;set -C
+	printf 'From: "amtm" <%s>\nTo: "%s" <%s>\nSubject: %s router: %s\nDate: %s\n\n%b\n' "$FROM_ADDRESS" "$TO_NAME" "$TO_ADDRESS" "${FRIENDLY_ROUTER_NAME:-$(nvram get productid)}" "$1" "$(date -R)" "$2" >$b &&
+	/usr/sbin/curl -s --connect-timeout 10 --max-time 30 --url $PROTOCOL://$SMTP:$PORT/$SMTP --mail-from "$FROM_ADDRESS" --mail-rcpt "$TO_ADDRESS" --upload-file $b --ssl-reqd --crlf --user "$USERNAME:$(/usr/sbin/openssl aes-256-cbc $emailPwEnc -d -in "$EMAIL_DIR/emailpw.enc" -pass pass:ditbabot,isoi)" $SSL_FLAG || logger -t amtm 'add-on signature email not sent, check the email settings') >/dev/null 2>&1
+	rm -f $b
+}
+sg_z(){ [ -s /tmp/amtm_sgu ] && sg_y 'add-ons updated by amtm' "$(cat /tmp/amtm_sgu)";rm -f /tmp/amtm_sgu;}
+sg_r(){ echo "- $scriptname $localver -> $remotever, $1, SHA-256 $h" >>/tmp/amtm_sgu;}
+sg_u(){
+	local b=/tmp/amtm_sgb.$$ r h o
+	o=$(sg_h "$scriptloc")
+	[ "$rS" = ok ] || { "$scriptloc" amtmupdate;r=$?;h=$(sg_h "$scriptloc");[ "$h" != "$o" ] && sg_r "${sgW:-unsigned}";return $r;}
+	rm -rf $b;mkdir -m 700 $b && cp -p "$scriptloc" $b/f || { sg_l 'no backup could be made, update skipped';return 1;}
+	"$scriptloc" amtmupdate;r=$?
+	h=$(sg_h "$scriptloc")
+	if [ "$h" = "$rH" ]; then [ "$sgL" ] || sg_w s "$h";sg_r "$sgW${sgL:+, $sgL}"
+	elif [ "$h" != "$(sg_h $b/f)" ]; then
+		sg_v "$scriptloc"
+		if [ "$sgS" = ok ] && sg_t "$rK $rA $rQ $rP" "$sgK" "$sgQ"; then [ "$sgL" ] || sg_w s "$h";sg_r "signed${sgL:+, $sgL}"
+		elif [ "$sgS" = ok -o "$sgS" = bad -o "$rE" ]; then cp -p $b/f "$scriptloc" && sg_l "update is not the verified release, previous script put back" || sg_l "update is not the verified release, previous script could not be put back";r=1
+		else sg_l 'installed update is not the release amtm verified';sg_r 'not verified';fi
+	fi
+	rm -rf $b;return $r
+}
+a_i(){
+	case "$2" in */*) mkdir -p "${2%/*}";; esac
+	c_url "$1" -o "$2.new" || { rm -f "$2.new";return 1;}
+	sgY=1;sg_c "$1" "$2.new" "$2";sgY=
+	[ "$sgW$sgL" ] && printf "\\n Signature: ${sgW:-$sgL}\\n"
+	[ "$rS" = ok ] && printf " Key SHA-256: ${rK:-$rQ}\\n"
+	local scriptname="${1##*/}"
+	[ "$sgL" ] && sg_l "$sgL"
+	if [ "$sgB" ]; then
+		rm -f "$2.new";logger -t amtm "$scriptname not installed: ${sgL:-$sgW}"
+		printf " ${R}Not installed: ${sgL:-$sgW}${NC}\\n";p_e_t continue;return 1
+	fi
+	[ -n "$sgL" -a -n "$sgW" ] && printf " ${R}! $sgL${NC}\\n"
+	mv -f "$2.new" "$2" || { rm -f "$2.new";return 1;};[ "$rS" = ok -a -z "$sgL" ] && sg_w s "$rH";return 0
+}
+sg_a(){
+	cat <<'SLH'
+function I0(i,c){HX="0123456789abcdef";for(i=0;i<16;i++){c=substr(HX,i+1,1);HV[c]=i;HV[toupper(c)]=i}
+split("1116352408 1899447441 3049323471 3921009573 961987163 1508970993 2453635748 2870763221 3624381080 310598401 607225278 1426881987 1925078388 2162078206 2614888103 3248222580 3835390401 4022224774 264347078 604807628 770255983 1249150122 1555081692 1996064986 2554220882 2821834349 2952996808 3210313671 3336571891 3584528711 113926993 338241895 666307205 773529912 1294757372 1396182291 1695183700 1986661051 2177026350 2456956037 2730485921 2820302411 3259730800 3345764771 3516065817 3600352804 4094571909 275423344 430227734 506948616 659060556 883997877 958139571 1322822218 1537002063 1747873779 1955562222 2024104815 2227730452 2361852424 2428436474 2756734187 3204031479 3329325298",KK," ")
+split("1779033703 3144134277 1013904242 2773480762 1359893119 2600822924 528734635 1541459225",IV0," ")}
+function Wh(v){return sprintf("%04x%04x",int(v/65536),v%65536)}
+function Hw(s){return((((((HV[substr(s,1,1)]*16+HV[substr(s,2,1)])*16+HV[substr(s,3,1)])*16+HV[substr(s,4,1)])*16+HV[substr(s,5,1)])*16+HV[substr(s,6,1)])*16+HV[substr(s,7,1)])*16+HV[substr(s,8,1)]}
+function Rr(x,n){return or(rshift(x,n),and(lshift(x,32-n),4294967295))}
+function Cp(blk,i,t,a,b,c,d,e,f,g,h,s0,s1,ch,mj,t1,t2){
+for(i=0;i<16;i++)W[i]=Hw(substr(blk,i*8+1,8))
+for(i=16;i<64;i++){
+s0=xor(xor(Rr(W[i-15],7),Rr(W[i-15],18)),rshift(W[i-15],3))
+s1=xor(xor(Rr(W[i-2],17),Rr(W[i-2],19)),rshift(W[i-2],10))
+W[i]=(W[i-16]+s0+W[i-7]+s1)%4294967296}
+a=ST1;b=ST2;c=ST3;d=ST4;e=ST5;f=ST6;g=ST7;h=ST8
+for(i=0;i<64;i++){
+s1=xor(xor(Rr(e,6),Rr(e,11)),Rr(e,25))
+ch=xor(and(e,f),and((4294967295-e),g))
+t1=(h+s1+ch+KK[i+1]+W[i])%4294967296
+s0=xor(xor(Rr(a,2),Rr(a,13)),Rr(a,22))
+mj=xor(xor(and(a,b),and(a,c)),and(b,c))
+t2=(s0+mj)%4294967296
+h=g;g=f;f=e;e=(d+t1)%4294967296;d=c;c=b;b=a;a=(t1+t2)%4294967296}
+ST1=(ST1+a)%4294967296;ST2=(ST2+b)%4294967296;ST3=(ST3+c)%4294967296;ST4=(ST4+d)%4294967296
+ST5=(ST5+e)%4294967296;ST6=(ST6+f)%4294967296;ST7=(ST7+g)%4294967296;ST8=(ST8+h)%4294967296}
+function Ss(s){ST1=Hw(substr(s,1,8));ST2=Hw(substr(s,9,8));ST3=Hw(substr(s,17,8));ST4=Hw(substr(s,25,8));ST5=Hw(substr(s,33,8));ST6=Hw(substr(s,41,8));ST7=Hw(substr(s,49,8));ST8=Hw(substr(s,57,8))}
+function Sg(){return Wh(ST1)Wh(ST2)Wh(ST3)Wh(ST4)Wh(ST5)Wh(ST6)Wh(ST7)Wh(ST8)}
+function S2(x,st,pre,n,bits,i,pad){
+Ss(st);n=length(x)/2;bits=(n+pre)*8
+pad=x "80";while((length(pad)/2)%64!=56)pad=pad "00"
+pad=pad Wh(int(bits/4294967296))Wh(bits%4294967296)
+for(i=1;i<=length(pad);i+=128)Cp(substr(pad,i,128))
+return Sg()}
+function S1(x){return S2(x,IVH,0)}
+function Zz(n,s){s="";while(n-->0)s=s "0";return s}
+function Th(ad,m){return substr(S2(ad m,MID,64),1,32)}
+function B1(v){return sprintf("%02x",v)}
+function B4(v){return Wh(v)}
+function Ad(lay,tr,typ,kp,w2,w3){return B1(lay)tr B1(typ)B4(kp)B4(w2)B4(w3)}
+function Tx(hi,lo,l32){l32=(hi%32)*134217728+lo;return Wh(int(hi/32))Wh(l32)}
+function Bi(s,i,v){v=0;for(i=1;i<=length(s);i++)v=v*2+substr(s,i,1);return v}
+function Hb(s,i,o,v,j,t){o="";for(i=1;i<=length(s);i++){v=HV[substr(s,i,1)];t="";for(j=0;j<4;j++){t=(v%2)t;v=int(v/2)}o=o t}return o}
+function Hi(s,i,v){v=0;for(i=1;i<=length(s);i++)v=v*16+HV[substr(s,i,1)];return v}
+function Wo(sig,msg,lay,tr,kp,i,cs,dg,c,x,j,tmp,d){
+cs=0;for(i=1;i<=32;i++)cs+=15-HV[substr(msg,i,1)]
+cs=cs*16;dg=msg substr(sprintf("%04x",cs),1,3)
+tmp=""
+for(i=0;i<35;i++){d=HV[substr(dg,i+1,1)];x=substr(sig,i*32+1,32)
+for(j=d;j<15;j++)x=Th(Ad(lay,tr,0,kp,i,j),x)
+tmp=tmp x}
+return Th(Ad(lay,tr,1,kp,0,0),tmp)}
+function Xm(idx,sx,msg,lay,tr,node,auth,j,ti){
+node=Wo(substr(sx,1,35*32),msg,lay,tr,idx);auth=substr(sx,35*32+1)
+ti=idx
+for(j=0;j<9;j++){
+if(int(idx/PW[j])%2==0){ti=int(ti/2);node=Th(Ad(lay,tr,2,0,j+1,ti),node substr(auth,j*32+1,32))}
+else{ti=int((ti-1)/2);node=Th(Ad(lay,tr,2,0,j+1,ti),substr(auth,j*32+1,32)node)}}
+return node}
+function Fo(sf,md,tr,kp,i,idx,sk,auth,node,j,ti,roots,bits){
+roots="";bits=Hb(md)
+for(i=0;i<14;i++){
+idx=Bi(substr(bits,i*12+1,12))
+sk=substr(sf,i*13*32+1,32);auth=substr(sf,i*13*32+33,12*32)
+ti=i*4096+idx;node=Th(Ad(0,tr,3,kp,0,ti),sk)
+for(j=0;j<12;j++){
+if(int(idx/PW[j])%2==0){ti=int(ti/2);node=Th(Ad(0,tr,3,kp,j+1,ti),node substr(auth,j*32+1,32))}
+else{ti=int((ti-1)/2);node=Th(Ad(0,tr,3,kp,j+1,ti),substr(auth,j*32+1,32)node)}}
+roots=roots node}
+return Th(Ad(0,tr,4,kp,0,0),roots)}
+function H2(v){return substr("0123456789abcdef",int(v/16)+1,1)substr("0123456789abcdef",v%16+1,1)}
+function B6(s,i,n,c,v,b,p,o){o="";n=length(s);v=0;b=0
+for(i=1;i<=n;i++){c=substr(s,i,1);if(c=="=")break
+if(!(c in B6T))return "x"
+v=v*64+B6T[c];b+=6
+if(b>=8){b-=8;p=PW[b];o=o H2(int(v/p));v=v%p}}
+return o}
+function Tt(s,i,o){o="";for(i=1;i<=length(s);i++){if(!(substr(s,i,1)in CHT))return "x";o=o H2(CHT[substr(s,i,1)])}return o}
+BEGIN{if(xor(5,3)!=6||and(6,3)!=2||xor(4294967295,1)!=4294967294||and(lshift(2147483649,1),4294967295)!=2||rshift(4294967295,31)!=1||or(2147483648,1)!=2147483649){Q=1;exit}
+for(i=0;i<33;i++)PW[i]=i?PW[i-1]*2:1
+for(i=0;i<64;i++)B6T[substr("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",i+1,1)]=i
+for(i=33;i<127;i++)CHT[sprintf("%c",i)]=i
+I0();IVH="";for(i=1;i<=8;i++)IVH=IVH Wh(IV0[i])}
+
+$1=="B"{SG=B6($2)}$1=="K"{PK=substr(B6($2),37)}$1=="T"{MS=Tt($2)"0a"}
+END{if(Q)exit
+if(length(PK)!=64||length(SG)!=15712||PK~/[^0-9a-f]/||SG~/[^0-9a-f]/||MS~/[^0-9a-f]/){print "bad";exit}
+seed=substr(PK,1,32);root=substr(PK,33,32)
+Ss(IVH);Cp(seed Zz(96));MID=Sg()
+R=substr(SG,1,32);sf=substr(SG,33,14*13*32);sht=substr(SG,33+14*13*32)
+mp="0000" MS
+inner=S1(R seed root mp)
+dg=substr(S1(R seed inner "00000000")S1(R seed inner "00000001"),1,60)
+md=substr(dg,1,42)
+tb=substr(Hb(substr(dg,43,14)),3);hi=Bi(substr(tb,1,27));lo=Bi(substr(tb,28,27))
+leaf=Hi(substr(dg,57,4))%512
+node=Fo(sf,md,Tx(hi,lo),leaf)
+for(j=0;j<7;j++){
+node=Xm(leaf,substr(sht,j*44*32+1,44*32),node,j,Tx(hi,lo))
+leaf=lo%512;lo=(hi%512)*262144+int(lo/512);hi=int(hi/512)}
+print(node==root?"ok":"bad")}
+SLH
+}
+sg_m(){
+	local i=0 v l p q n=
+	p_e_l
+	grep -qs '^sigStrict=1' "${add}"/amtmUpdate.conf && v='block the update' || v='warn only'
+	printf " Add-on signatures\\n\\n amtm checks the signature of 3rd-party scripts\\n signed by their author before it installs or\\n updates them. A bad signature is always refused.\\n The signing key is remembered on first use.\\n\\n"
+	[ -s "$sgD/n" ] && printf " ${R}$(cat "$sgD/n")${NC}\\n\\n" && rm -f "$sgD/n"
+	[ -s "$sgD/p" ] && while read -r l p q;do [ "$q" = - ] && q= || q=' + post-quantum';[ "$p" = - ] && p='post-quantum only' q=;printf " - ${GN}$l${NC}\\n   $p$q\\n" | sed 's/\([0-9a-f]\{16\}\)[0-9a-f]*/\1../g';done <"$sgD/p"
+	[ -s "$sgD/k" ] && printf "\\n ${R}Key changes to review${NC}\\n" && while read -r l p q;do i=$((i+1));[ "$p$q" = -- ] && p='no signature';[ "$q" = - ] && q=;printf " $i. $l\\n    new: $p $q\\n" | sed 's/\([0-9a-f]\{16\}\)[0-9a-f]*/\1../g';done <"$sgD/k"
+	grep -qs '^sigMail=0' "${add}"/amtmUpdate.conf && l=off || l=on
+	printf "\\n On a key change: ${GN}$v${NC}\\n Email on warnings and updates: ${GN}$l${NC}\\n t. Toggle warn only / block the update\\n m. Toggle email\\n"
+	[ $i = 1 ] && n='1 ' || n="1-$i ";[ $i -gt 0 ] && printf " ${n% }. Accept the new key\\n" || n=
+	while true;do
+		printf "\\n Enter selection [${n}t m e=Exit] ";read -r v
+		case "$v" in
+			[Tt])	if grep -qs '^sigStrict=1' "${add}"/amtmUpdate.conf;then sed -i '/^sigStrict=/d' "${add}"/amtmUpdate.conf;else echo sigStrict=1 >>"${add}"/amtmUpdate.conf;fi;sg_m;break;;
+			[Mm])	if grep -qs '^sigMail=0' "${add}"/amtmUpdate.conf;then sed -i '/^sigMail=/d' "${add}"/amtmUpdate.conf;else echo sigMail=0 >>"${add}"/amtmUpdate.conf;fi;sg_m;break;;
+			[Ee])	break;;
+			[1-9]|[1-9][0-9])	l=$(sed -n "${v}p" "$sgD/k" 2>/dev/null)
+					if [ "$l" ];then sgI=${l%% *};l=${l#* };if [ "$l" = "- -" ]; then sg_w p;else sg_w p "$l";fi;sg_w k;sg_w s;sg_m;break;else printf "\\n input is outside selection\\n";fi;;
+			*)		printf "\\n input is not an option\\n";;
+		esac
+	done
+}
+
 script_check(){
 	atii=1;auDontCheck=
 	[ "$localVother" ] && localver=$localVother || localver="$(grep "$scriptgrep" "$scriptloc" | grep -m1 -oE '[0-9]{1,2}([.][0-9]{1,2})([.][0-9]{1,2})')"
@@ -1341,6 +1650,7 @@ script_check(){
 			if grep -qF -m1 "$grepcheck" /tmp/amtm_script_check 2>/dev/null; then
 				[ "$remoteVother" ] && remotever=$remoteVother || remotever="$(grep -m1 "$scriptgrep" /tmp/amtm_script_check 2>/dev/null | grep -oE '[0-9]{1,2}([.][0-9]{1,2})([.][0-9]{1,2})')"
 				case "$remotever" in *[!0-9A-Za-z._-]*) remotever= ;; esac
+				sg_c "$remoteurl" /tmp/amtm_script_check "$scriptloc";[ "$sgL" ] && sg_l "v$remotever: $sgL";[ -n "$sgB" -a -z "$sgL" ] && logger -t amtm "$scriptname: v$remotever skipped, $sgW"
 				[ "$localmd5Other" ] && localmd5=$localmd5Other || localmd5="$(md5sum "$scriptloc" 2>/dev/null)"
 				localmd5="${localmd5%% *}"
 				upd="${GN_BG}$localver${NC}"
@@ -1350,11 +1660,11 @@ script_check(){
 					if [ "$(v_c $localver)" -gt "$(v_c $remotever)" ]; then
 						upd="${E_BG}<- $remotever${NC}"
 					elif [ "$(v_c $localver)" -lt "$(v_c $remotever)" ] || [ "$forceScriptUpdate" ]; then
-						if [ "$allowAutoUpdate" -a "$auUPD" ]; then
+						if [ "$allowAutoUpdate" -a "$auUPD" -a -z "$sgB" ]; then
 							[ "$autoupdate" ] && auUPDTxt='Automatic update of' || auUPDTxt=Updating
 							logger -t "amtm autoupdate" "$auUPDTxt $scriptname"
-							printf "$(date +"%b %d %Y %T") $auUPDTxt $scriptname\\n" | tee -a "$ASU_LOG"
-							"$scriptloc" amtmupdate
+							printf "$(date +"%b %d %Y %T") $auUPDTxt $scriptname${sgW:+ ($sgW)}\\n" | tee -a "$ASU_LOG"
+							sg_u
 							if [ "$?" -eq 0 ]; then
 								printf "$scriptname sucessfully updated from v$localver to v$remotever\\n" >>"$ASU_LOG"
 								logger -t "amtm autoupdate" "$scriptname sucessfully updated from v$localver to v$remotever"
@@ -1366,22 +1676,23 @@ script_check(){
 							localver=
 							upd="${GN_BG}$remotever${NC}"
 						else
-							if [ "$allowAutoUpdate" ]; then
+							if [ "$allowAutoUpdate" -a -z "$sgB" ]; then
 								scriptUpd=1
 								upd="*${E_BG}-> $remotever${NC}"
 								[ "$autoupdate" ] && logger -t "amtm autoupdate" "$scriptname update available, updating..."
 							else
 								upd="${E_BG}-> $remotever${NC}"
 							fi
+							[ "$sgB" ] && upd="${E_BG}-> $remotever !sig${NC}"
 							if [ "$forceScriptUpdate" -a "$(v_c $localver)" -eq "$(v_c $remotever)" ]; then
 								forceOnlyUpdate=1
 							else
 								[ "$forceScriptUpdate" ] && tpUpd="-> $remotever ($forceScriptUpdate)" || tpUpd="-> $remotever"
 							fi
 							if [ "$tpu" ]; then
-								[ "$forceScriptUpdate" ] && echo "- $scriptname $localver -> $remotever ($forceScriptUpdate) <br>" >>/tmp/amtm-tpu-check || echo "- $scriptname $localver -> $remotever <br>" >>/tmp/amtm-tpu-check
+								[ "$forceScriptUpdate" ] && echo "- $scriptname $localver -> $remotever ($forceScriptUpdate)${sgW:+ ($sgW)} <br>" >>/tmp/amtm-tpu-check || echo "- $scriptname $localver -> $remotever${sgW:+ ($sgW)} <br>" >>/tmp/amtm-tpu-check
 							fi
-							suUpd=1
+							[ "$autoupdate" -a "$sgB" ] || suUpd=1
 						fi
 					else
 						if grep -q -m1 '^# amtm NoMD5check' "$scriptloc"; then

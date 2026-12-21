@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 killmon_installed(){
 	localVother="$(grep ^Version "$scriptloc" | awk '{print $1}' | sed -e 's/Version=//;s/"//g')"
 	if [ "$su" = 1 ]; then
@@ -36,7 +37,7 @@ install_killmon(){
 	printf " This installs KILLMON - IPv4/IPv6 VPN Kill\\n Switch Monitor & Configurator on your router.\\n\\n"
 	printf " Author: Viktor Jaep\\n snbforums.com/threads/killmon-v1-01-dec-9-2022-ip4-ip6-vpn-kill-switch-monitor-configurator.81758/\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/ViktorJp/KILLMON/main/killmon.sh -o /jffs/scripts/killmon.sh && chmod a+rx /jffs/scripts/killmon.sh && /jffs/scripts/killmon.sh -setup
+	a_i https://raw.githubusercontent.com/ViktorJp/KILLMON/main/killmon.sh /jffs/scripts/killmon.sh && chmod a+rx /jffs/scripts/killmon.sh && /jffs/scripts/killmon.sh -setup
 	sleep 2
 	if [ -f /jffs/scripts/killmon.sh ]; then
 		show_amtm " KILLMON installed"

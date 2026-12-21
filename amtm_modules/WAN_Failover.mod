@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 WAN_Failover_installed(){
 	scriptgrep='^VERSION='
 	dwftext='Dual WAN Failover'
@@ -46,7 +47,7 @@ install_WAN_Failover(){
 	printf " This installs Dual WAN Failover - replace the\\n factory ASUS WAN Failover functionality\\n on your router.\\n\\n"
 	printf " Author: Ranger802004\\n snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=43\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/Ranger802004/asusmerlin/main/wan-failover.sh -o "/jffs/scripts/wan-failover.sh" && chmod 755 /jffs/scripts/wan-failover.sh && sh /jffs/scripts/wan-failover.sh install
+	a_i https://raw.githubusercontent.com/Ranger802004/asusmerlin/main/wan-failover.sh "/jffs/scripts/wan-failover.sh" && chmod 755 /jffs/scripts/wan-failover.sh && sh /jffs/scripts/wan-failover.sh install
 	sleep 2
 	if [ -f /jffs/scripts/wan-failover.sh ]; then
 		show_amtm " Dual WAN Failover installed"

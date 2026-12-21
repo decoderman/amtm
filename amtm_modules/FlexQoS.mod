@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 FlexQoS_installed(){
 	localVother="$(grep "^version=" /jffs/addons/flexqos/flexqos.sh | sed -e 's/version=//')"
 	if [ "$su" = 1 ]; then
@@ -31,7 +32,7 @@ install_FlexQoS(){
 	printf " This script is now maintained by the AMTM-OSR team,\\n the AMTM Orphaned Script Revival repository.\\n"
 	printf " Visit and learn more about their mission here:\\n https://github.com/AMTM-OSR\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/AMTM-OSR/FlexQoS/master/flexqos.sh -o /jffs/addons/flexqos/flexqos.sh --create-dirs && chmod +x /jffs/addons/flexqos/flexqos.sh && sh /jffs/addons/flexqos/flexqos.sh -install
+	a_i https://raw.githubusercontent.com/AMTM-OSR/FlexQoS/master/flexqos.sh /jffs/addons/flexqos/flexqos.sh && chmod +x /jffs/addons/flexqos/flexqos.sh && sh /jffs/addons/flexqos/flexqos.sh -install
 	if [ -f /jffs/addons/flexqos/flexqos.sh ]; then
 		sleep 4
 		show_amtm " FlexQoS installed"

@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 MerlinAU_installed(){
 	scriptgrep=' SCRIPT_VERSION='
 	if [ "$su" = 1 ]; then
@@ -38,7 +39,7 @@ install_MerlinAU(){
 	printf " Major contributor: Martinski\\n"
 	c_d
 	clear
-	c_url https://github.com/ExtremeFiretop/MerlinAutoUpdate-Router/releases/latest/download/MerlinAU-install.sh -o \
+	a_i https://github.com/ExtremeFiretop/MerlinAutoUpdate-Router/releases/latest/download/MerlinAU-install.sh \
 		/jffs/scripts/MerlinAU.sh && chmod 0755 /jffs/scripts/MerlinAU.sh && /jffs/scripts/MerlinAU.sh install
 	sleep 2
 	if [ -f /jffs/scripts/MerlinAU.sh ]; then

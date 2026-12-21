@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 Vnstat_installed(){
 	scriptgrep=' SCRIPT_VERSION='
 	if [ "$su" = 1 ]; then
@@ -30,7 +31,7 @@ install_Vnstat(){
 	printf " This script is now maintained by the AMTM-OSR team,\\n the AMTM Orphaned Script Revival repository.\\n"
 	printf " Visit and learn more about their mission here:\\n https://github.com/AMTM-OSR\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/AMTM-OSR/vnstat-on-merlin/main/dn-vnstat.sh -o /jffs/scripts/dn-vnstat && chmod 0755 /jffs/scripts/dn-vnstat && /jffs/scripts/dn-vnstat install
+	a_i https://raw.githubusercontent.com/AMTM-OSR/vnstat-on-merlin/main/dn-vnstat.sh /jffs/scripts/dn-vnstat && chmod 0755 /jffs/scripts/dn-vnstat && /jffs/scripts/dn-vnstat install
 	sleep 2
 	if [ -f /jffs/scripts/dn-vnstat ]; then
 		show_amtm " vnStat installed"

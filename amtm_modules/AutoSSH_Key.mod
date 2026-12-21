@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 AutoSSH_Key_installed(){
 	scriptgrep='^SCRIPT_VERSION='
 	if [ "$su" = 1 ]; then
@@ -28,7 +29,7 @@ install_AutoSSH_Key(){
 	printf " This installs Auto SSH-Key - SSH Keygen for AiMesh devices\\n on your router.\\n\\n"
 	printf " Author: JB_1366\\n snbforums.com/threads/97834/\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/JB1366/AutoSSHKey/main/autosshkey.sh -o /tmp/autosshkey.sh && sh /tmp/autosshkey.sh install
+	a_i https://raw.githubusercontent.com/JB1366/AutoSSHKey/main/autosshkey.sh /tmp/autosshkey.sh && sh /tmp/autosshkey.sh install
 	sleep 2
 	if [ -f /jffs/addons/AutoSSHKey/autosshkey.sh ]; then
 		show_amtm " Auto SSH-Key installed"

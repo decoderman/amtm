@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 backupmon_installed(){
 	localVother="$(grep ^Version "$scriptloc" | awk '{print $1}' | sed -e 's/Version=//;s/"//g')"
 	if [ "$su" = 1 ]; then
@@ -36,7 +37,7 @@ install_backupmon(){
 	printf " This installs BACKUPMON - Backup/Restore\\n JFFS, NVRAM and External USB Drive\\n on your router.\\n\\n"
 	printf " Author: Viktor Jaep\\n snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=38\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/ViktorJp/BACKUPMON/main/backupmon.sh -o /jffs/scripts/backupmon.sh && chmod 755 /jffs/scripts/backupmon.sh && /jffs/scripts/backupmon.sh -setup
+	a_i https://raw.githubusercontent.com/ViktorJp/BACKUPMON/main/backupmon.sh /jffs/scripts/backupmon.sh && chmod 755 /jffs/scripts/backupmon.sh && /jffs/scripts/backupmon.sh -setup
 	sleep 2
 	if [ -f /jffs/scripts/backupmon.sh ]; then
 		show_amtm " BACKUPMON installed"

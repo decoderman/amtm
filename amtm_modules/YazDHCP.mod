@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 YazDHCP_installed(){
 	scriptgrep=' SCRIPT_VERSION='
 	if [ "$su" = 1 ]; then
@@ -30,7 +31,7 @@ install_YazDHCP(){
 	printf " This script is now maintained by the AMTM-OSR team,\\n the AMTM Orphaned Script Revival repository.\\n"
 	printf " Visit and learn more about their mission here:\\n https://github.com/AMTM-OSR\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/AMTM-OSR/YazDHCP/master/YazDHCP.sh -o /jffs/scripts/YazDHCP && chmod 0755 /jffs/scripts/YazDHCP && /jffs/scripts/YazDHCP install
+	a_i https://raw.githubusercontent.com/AMTM-OSR/YazDHCP/master/YazDHCP.sh /jffs/scripts/YazDHCP && chmod 0755 /jffs/scripts/YazDHCP && /jffs/scripts/YazDHCP install
 	sleep 2
 	if [ -f /jffs/scripts/YazDHCP ]; then
 		show_amtm " YazDHCP installed"

@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 vpn_routing_installed(){
 	scriptgrep='^VERSION='
 	devmode=
@@ -41,7 +42,7 @@ install_vpn_routing(){
 	printf " This installs Domain-based VPN Routing - route\\n specific website domains to specific VPN\\n tunnels on your router.\\n\\n"
 	printf " Author: Ranger802004\\n snbforums.com/threads/92029/\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/Ranger802004/asusmerlin/main/domain_vpn_routing/domain_vpn_routing.sh -o /jffs/scripts/domain_vpn_routing.sh && chmod 755 /jffs/scripts/domain_vpn_routing.sh && sh /jffs/scripts/domain_vpn_routing.sh install
+	a_i https://raw.githubusercontent.com/Ranger802004/asusmerlin/main/domain_vpn_routing/domain_vpn_routing.sh /jffs/scripts/domain_vpn_routing.sh && chmod 755 /jffs/scripts/domain_vpn_routing.sh && sh /jffs/scripts/domain_vpn_routing.sh install
 	sleep 2
 	if [ -f /jffs/scripts/domain_vpn_routing.sh ]; then
 		show_amtm " Domain-based VPN Routing installed"

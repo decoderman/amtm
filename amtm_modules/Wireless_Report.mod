@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 Wireless_Report_installed(){
 	scriptgrep='^SCRIPT_VERSION='
 	wrtext="Wireless Report"
@@ -30,7 +31,7 @@ install_Wireless_Report(){
 	printf " This installs Wireless Report - Wireless Report for AiMesh\\n on your router.\\n\\n"
 	printf " Author: JB_1366\\n snbforums.com/threads/96861/\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/JB1366/Wireless_Report/main/wirelessreport.sh -o /tmp/wirelessreport.sh && sh /tmp/wirelessreport.sh install
+	a_i https://raw.githubusercontent.com/JB1366/Wireless_Report/main/wirelessreport.sh /tmp/wirelessreport.sh && sh /tmp/wirelessreport.sh install
 	sleep 2
 	if [ -f /jffs/addons/wireless_report/wirelessreport.sh ]; then
 		show_amtm " Wireless Report installed"

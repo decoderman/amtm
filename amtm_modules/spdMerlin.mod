@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 spdMerlin_installed(){
 	[ -f "${add}"/spdmerlin.mod ] && rm -rf "${add}"/spdmerlin.mod
 	scriptgrep=' SCRIPT_VERSION='
@@ -31,7 +32,7 @@ install_spdMerlin(){
 	printf " This script is now maintained by the AMTM-OSR team,\\n the AMTM Orphaned Script Revival repository.\\n"
 	printf " Visit and learn more about their mission here:\\n https://github.com/AMTM-OSR\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/AMTM-OSR/spdMerlin/master/spdmerlin.sh -o "/jffs/scripts/spdmerlin" && chmod 0755 /jffs/scripts/spdmerlin && /jffs/scripts/spdmerlin install
+	a_i https://raw.githubusercontent.com/AMTM-OSR/spdMerlin/master/spdmerlin.sh "/jffs/scripts/spdmerlin" && chmod 0755 /jffs/scripts/spdmerlin && /jffs/scripts/spdmerlin install
 	sleep 2
 	if [ -f /jffs/scripts/spdmerlin ]; then
 		show_amtm " spdMerlin installed"

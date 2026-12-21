@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 ntpMerlin_installed(){
 	[ -f "${add}"/ntpmerlin.mod ] && rm -rf "${add}"/ntpmerlin.mod
 	scriptgrep=' SCRIPT_VERSION='
@@ -31,7 +32,7 @@ install_ntpMerlin(){
 	printf " This script is now maintained by the AMTM-OSR team,\\n the AMTM Orphaned Script Revival repository.\\n"
 	printf " Visit and learn more about their mission here:\\n https://github.com/AMTM-OSR\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/AMTM-OSR/ntpMerlin/master/ntpmerlin.sh -o "/jffs/scripts/ntpmerlin" && chmod 0755 /jffs/scripts/ntpmerlin && /jffs/scripts/ntpmerlin install
+	a_i https://raw.githubusercontent.com/AMTM-OSR/ntpMerlin/master/ntpmerlin.sh "/jffs/scripts/ntpmerlin" && chmod 0755 /jffs/scripts/ntpmerlin && /jffs/scripts/ntpmerlin install
 	sleep 2
 	if [ -f /jffs/scripts/ntpmerlin ]; then
 		show_amtm " ntpMerlin installed"

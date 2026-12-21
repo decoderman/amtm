@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 ModSyslogUI_installed(){
 	scriptgrep=' SCRIPT_VERSION='
 	if [ "$su" = 1 ]; then
@@ -30,7 +31,7 @@ install_ModSyslogUI(){
 	printf " This installs ModSyslogUI - Adding System Log page UI filtering capabilities\\n on your router.\\n\\n"
 	printf " Author: kstamand\\n snbforums.com/threads/modsyslogui-v1-0-1-update-add-on-providing-system-log-page-ui-filtering-capabilities.96496/\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/kstamand/modsyslogui/master/modsyslogui -o /tmp/modsyslogui && chmod 0755 /tmp/modsyslogui && /tmp/modsyslogui install
+	a_i https://raw.githubusercontent.com/kstamand/modsyslogui/master/modsyslogui /tmp/modsyslogui && chmod 0755 /tmp/modsyslogui && /tmp/modsyslogui install
 	sleep 2
 	if [ -f /jffs/addons/modsyslogui/modsyslogui ]; then
 		show_amtm " ModSyslogUI installed"

@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 SendEmail_installed(){
 	scriptgrep=' SCRIPT_VERSION='
 	if [ "$su" = 1 ]; then
@@ -28,7 +29,7 @@ install_SendEmail(){
 	printf " This installs SendEmail - Script Tool to Send\\n Email Notifications on your router.\\n\\n"
 	printf " Author: Martinski\\n snbforums.com/threads/97946/\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/Martinski4GitHub/SendEmail/master/SendEmail.sh -o /jffs/scripts/SendEmail.sh && chmod a+x /jffs/scripts/SendEmail.sh && /jffs/scripts/SendEmail.sh -install
+	a_i https://raw.githubusercontent.com/Martinski4GitHub/SendEmail/master/SendEmail.sh /jffs/scripts/SendEmail.sh && chmod a+x /jffs/scripts/SendEmail.sh && /jffs/scripts/SendEmail.sh -install
 
 	sleep 2
 	if [ -f /jffs/addons/SendEmail.d/SendEmail.sh ]; then

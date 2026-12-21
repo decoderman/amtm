@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 Knock_installed(){
 	scriptgrep='^version=| version='
 	localVother="$(grep -E -m1 "$scriptgrep" "$scriptloc" | sed -e 's/.*version=//;s/ .*$//')"
@@ -39,7 +40,7 @@ Knock_installed(){
 			printf " Your Knock version v$localver is not compatible\\n with amtm.\\n\\n"
 			printf " Do you want to update Knock to the latest\\n amtm compatible version now?\\n"
 			c_d
-			c_url https://raw.githubusercontent.com/Rung-Asus/Knock/main/knock.sh -o /jffs/scripts/knock.sh && chmod 755 /jffs/scripts/knock.sh && sh /jffs/scripts/knock.sh -install
+			a_i https://raw.githubusercontent.com/Rung-Asus/Knock/main/knock.sh /jffs/scripts/knock.sh && chmod 755 /jffs/scripts/knock.sh && sh /jffs/scripts/knock.sh -install
 		fi
 		trap - 2
 		sleep 2
@@ -51,7 +52,7 @@ install_Knock(){
 	printf " This installs Knock - Router Commands for non-admin users\\n on your router.\\n\\n"
 	printf " Author: rung\\n snbforums.com/threads/96390/\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/Rung-Asus/Knock/main/knock.sh -o /jffs/scripts/knock.sh && chmod 755 /jffs/scripts/knock.sh && sh /jffs/scripts/knock.sh -install
+	a_i https://raw.githubusercontent.com/Rung-Asus/Knock/main/knock.sh /jffs/scripts/knock.sh && chmod 755 /jffs/scripts/knock.sh && sh /jffs/scripts/knock.sh -install
 	sleep 2
 	if [ -f /jffs/scripts/knock.sh ]; then
 		show_amtm " Knock installed"

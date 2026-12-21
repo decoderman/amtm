@@ -1,12 +1,10 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 dnscrypt_sh(){
 	local tmpfile
 	tmpfile="/tmp/home/root/installer"
-	{ 	
-		:
-		c_url https://raw.githubusercontent.com/thuantran/dnscrypt-asuswrt-installer/master/installer 
-	} >"${tmpfile}" || {
+	a_i https://raw.githubusercontent.com/thuantran/dnscrypt-asuswrt-installer/master/installer "${tmpfile}" || {
     	rm -f "${tmpfile}"
     	return 1
 	}

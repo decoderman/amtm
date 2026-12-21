@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 uiScribe_installed(){
 	scriptgrep=' SCRIPT_VERSION='
 	if [ "$su" = 1 ]; then
@@ -31,7 +32,7 @@ install_uiScribe(){
 	printf " Visit and learn more about their mission here:\\n https://github.com/AMTM-OSR\\n"
 	c_d
 	if [ -s /jffs/scripts/scribe ] && [ -s /jffs/addons/scribe.d/config ] && [ -x /opt/bin/scribe ]; then
-		c_url https://raw.githubusercontent.com/AMTM-OSR/uiScribe/master/uiScribe.sh -o /jffs/scripts/uiScribe && chmod 0755 /jffs/scripts/uiScribe && /jffs/scripts/uiScribe install
+		a_i https://raw.githubusercontent.com/AMTM-OSR/uiScribe/master/uiScribe.sh /jffs/scripts/uiScribe && chmod 0755 /jffs/scripts/uiScribe && /jffs/scripts/uiScribe install
 		sleep 2
 		if [ -f /jffs/scripts/uiScribe ]; then
 			show_amtm " uiScribe installed"

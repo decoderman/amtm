@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 wxmon_installed(){
 	localVother="$(grep ^version "$scriptloc" | sed -e 's/version=//;s/"//g')"
 	if [ "$su" = 1 ]; then
@@ -36,7 +37,7 @@ install_wxmon(){
 	printf " This installs WXMON - Localized Weather Monitoring, extended forecasts, including aviation METARs and TAFs! (US/Global!)\\n on your router.\\n\\n"
 	printf " Author: Viktor Jaep\\n snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=47\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/ViktorJp/WXMON/master/wxmon.sh -o /jffs/scripts/wxmon.sh && chmod a+rx /jffs/scripts/wxmon.sh && /jffs/scripts/wxmon.sh -setup
+	a_i https://raw.githubusercontent.com/ViktorJp/WXMON/master/wxmon.sh /jffs/scripts/wxmon.sh && chmod a+rx /jffs/scripts/wxmon.sh && /jffs/scripts/wxmon.sh -setup
 
 	sleep 2
 	if [ -f /jffs/scripts/wxmon.sh ]; then

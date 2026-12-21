@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 skynet_installed(){
 	localVother=$(grep -m1 -oE '[0-9]{1,2}([.][0-9]{1,2})([.][0-9]{1,2})' "$scriptloc")
 	if [ "$su" = 1 ]; then
@@ -35,7 +36,7 @@ install_skynet(){
 	elif [ -f /jffs/scripts/firewall ] && grep -qm1 'underd0se' /jffs/scripts/firewall; then
 		am=;show_amtm " Unsupported Skynet Zero by @underd0se\\n detected.\\n Uninstall it to install the amtm supported\\n Skynet by @Adamm."
 	else
-		c_url https://raw.githubusercontent.com/Adamm00/IPSet_ASUS/master/firewall.sh -o /jffs/scripts/firewall && chmod +x /jffs/scripts/firewall && sh /jffs/scripts/firewall install
+		a_i https://raw.githubusercontent.com/Adamm00/IPSet_ASUS/master/firewall.sh /jffs/scripts/firewall && chmod +x /jffs/scripts/firewall && sh /jffs/scripts/firewall install
 		sleep 2
 		if [ -f /jffs/scripts/firewall ]; then
 			show_amtm " Skynet installed"

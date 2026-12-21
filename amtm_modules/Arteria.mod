@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 Arteria_installed(){
 	localVother="$(grep ^VERSION= "$scriptloc" | cut -d'"' -f2)"
 	if [ "$su" = 1 ]; then
@@ -29,7 +30,7 @@ install_Arteria(){
 	printf " This installs Arteria - A live, animated map\\n of your network’s traffic (AiMesh aware)\\n on your router.\\n\\n"
 	printf " Author: Scoty\\n snbforums.com/threads/98274/\\n"
 	c_d
-	c_url https://github.com/IfSugar/arteria/releases/latest/download/arteria.sh -o /tmp/arteria.sh && sh /tmp/arteria.sh install
+	a_i https://github.com/IfSugar/arteria/releases/latest/download/arteria.sh /tmp/arteria.sh && sh /tmp/arteria.sh install
 	p_e_t "return to amtm"
 	if [ -f /jffs/addons/arteria/arteria.sh ]; then
 		show_amtm " Arteria installed"

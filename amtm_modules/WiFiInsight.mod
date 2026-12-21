@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 WiFiInsight_installed(){
 	localVother="$(grep ^VERSION= "$scriptloc" | cut -d'"' -f2)"
 	if [ "$su" = 1 ]; then
@@ -29,7 +30,7 @@ install_WiFiInsight(){
 	printf " This installs WiFi Insight - Asuswrt-Merlin\\n WiFI Channel monitor on your router.\\n\\n"
 	printf " Author: Scoty\\n snbforums.com/threads/98228/\\n"
 	c_d
-	c_url https://github.com/IfSugar/wifiinsight/releases/latest/download/wifiinsight.sh -o /tmp/wifiinsight.sh && sh /tmp/wifiinsight.sh install
+	a_i https://github.com/IfSugar/wifiinsight/releases/latest/download/wifiinsight.sh /tmp/wifiinsight.sh && sh /tmp/wifiinsight.sh install
 	p_e_t "return to amtm"
 	if [ -f /jffs/addons/wifiinsight/wifiinsight.sh ]; then
 		show_amtm " WiFi Insight installed"

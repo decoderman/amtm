@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 IOCMON_installed(){
 	localVother="$(grep ^version= "$scriptloc" | cut -d'"' -f2)"
 	if [ "$su" = 1 ]; then
@@ -37,7 +38,7 @@ install_IOCMON(){
 	printf " This installs IOCMON - Asuswrt-Merlin Security\\n Intelligence Monitor on your router.\\n\\n"
 	printf " Author: Viktor Jaep\\n snbforums.com/threads/97925/\\n"
 	c_d
-	c_url https://github.com/ViktorJp/IOCMON/releases/latest/download/iocmon.sh -o /jffs/scripts/iocmon.sh && chmod 755 /jffs/scripts/iocmon.sh && /jffs/scripts/iocmon.sh -setup
+	a_i https://github.com/ViktorJp/IOCMON/releases/latest/download/iocmon.sh /jffs/scripts/iocmon.sh && chmod 755 /jffs/scripts/iocmon.sh && /jffs/scripts/iocmon.sh -setup
 
 	sleep 2
 	if [ -f /jffs/scripts/iocmon.sh ]; then

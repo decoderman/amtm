@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 scMerlin_installed(){
 	[ -f "${add}"/scmerlin.mod ] && rm -rf "${add}"/scmerlin.mod
 	scriptgrep=' SCRIPT_VERSION='
@@ -37,7 +38,7 @@ install_scMerlin(){
 	printf " This script is now maintained by the AMTM-OSR team,\\n the AMTM Orphaned Script Revival repository.\\n"
 	printf " Visit and learn more about their mission here:\\n https://github.com/AMTM-OSR\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/AMTM-OSR/scMerlin/master/scmerlin.sh -o "/jffs/scripts/scmerlin" && chmod 0755 /jffs/scripts/scmerlin && /jffs/scripts/scmerlin install
+	a_i https://raw.githubusercontent.com/AMTM-OSR/scMerlin/master/scmerlin.sh "/jffs/scripts/scmerlin" && chmod 0755 /jffs/scripts/scmerlin && /jffs/scripts/scmerlin install
 	sleep 2
 	if [ -f /jffs/scripts/scmerlin ]; then
 		show_amtm " scMerlin installed"

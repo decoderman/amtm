@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 games_installed(){
 	if [ "$more" = "more" ]; then sgs=hide;echo;else sgs=show;fi
 	printf "${GN_BG} g ${NC} %-9s%-21s%${COR}s\\n" "$sgs" "router Games" "${GN_BG} gr${NC} remove"
@@ -75,7 +76,7 @@ games_installed(){
 					case $f3 in
 						[Gg]1)		case_g1(){ c_e shtris; p_e_l;printf " This installs shtris - Tetris optimized for Asuswrt-Merlin\\n on your router.\\n\\n Author: DDD\\n https://www.snbforums.com/threads/i-may-be-the-first-person-to-play-games-on-asus-router.79319/\\n"
 									printf "\\n Source: https://github.com/l11/router-tetris\\n";c_d
-									c_url https://raw.githubusercontent.com/l11/router-tetris/main/shtris -o /opt/bin/shtris;[ -f /opt/bin/shtris ] && show_amtm " shtris installed" || show_amtm " shtris install failed";};;
+									a_i https://raw.githubusercontent.com/l11/router-tetris/main/shtris /opt/bin/shtris;[ -f /opt/bin/shtris ] && show_amtm " shtris installed" || show_amtm " shtris install failed";};;
 						[Gg]2)		case_g2(){ c_e Angband; p_e_l;echo " This installs";opkg list | grep ^angband | sed -e 's/^/ /';printf " on your router.\\n\\n Source: Entware package\\n";c_d
 									opkg install angband;[ -f /opt/bin/angband ] && show_amtm " angband installed" || show_amtm " angband install failed";};;
 						[Gg]3)		case_g3(){ c_e cavezofphear; p_e_l;echo " This installs";opkg list | grep ^cavezofphear | sed -e 's/^/ /';printf " on your router.\\n\\n Source: Entware package\\n";c_d

@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 rtrmon_installed(){
 	localVother="$(grep ^Version "$scriptloc" | awk '{print $1}' | sed -e 's/Version=//;s/"//g')"
 	if [ "$su" = 1 ]; then
@@ -36,7 +37,7 @@ install_rtrmon(){
 	printf " This installs RTRMON - Monitor your Router's\\n Health on your router.\\n\\n"
 	printf " Author: Viktor Jaep\\n snbforums.com/forums/asuswrt-merlin-addons.60/?prefix_id=37\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/ViktorJp/RTRMON/main/rtrmon.sh -o /jffs/scripts/rtrmon.sh && chmod a+rx /jffs/scripts/rtrmon.sh && /jffs/scripts/rtrmon.sh -setup
+	a_i https://raw.githubusercontent.com/ViktorJp/RTRMON/main/rtrmon.sh /jffs/scripts/rtrmon.sh && chmod a+rx /jffs/scripts/rtrmon.sh && /jffs/scripts/rtrmon.sh -setup
 	sleep 2
 	if [ -f /jffs/scripts/rtrmon.sh ]; then
 		show_amtm " RTRMON installed"

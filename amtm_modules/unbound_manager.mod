@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 unbound_manager_installed(){
 	localVother="$(grep "^VERSION=" "$scriptloc" | sed -e 's/VERSION=//;s/"//g')"
 	scriptgrep='^VERSION='
@@ -42,7 +43,7 @@ install_unbound_manager(){
 	printf " Contributors: rgnldo, dave14305, SomeWhereOverTheRainbow,\\n Cam, Xentrk, thelonelycoder\\n"
 	c_d
 	mkdir -p /jffs/addons/unbound
-	c_url https://raw.githubusercontent.com/MartineauUK/Unbound-Asuswrt-Merlin/master/unbound_manager.sh -o /jffs/addons/unbound/unbound_manager.sh && chmod 755 /jffs/addons/unbound/unbound_manager.sh && /jffs/addons/unbound/unbound_manager.sh
+	a_i https://raw.githubusercontent.com/MartineauUK/Unbound-Asuswrt-Merlin/master/unbound_manager.sh /jffs/addons/unbound/unbound_manager.sh && chmod 755 /jffs/addons/unbound/unbound_manager.sh && /jffs/addons/unbound/unbound_manager.sh
 	sleep 2
 	if [ -f /jffs/addons/unbound/unbound_manager.sh ]; then
 		show_amtm " unbound Manager installed"

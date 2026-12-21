@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 wicens_installed(){
 	localVother="$(grep "^script_version=" "$scriptloc" | sed -e "s/script_version=//;s/'//g")"
 	witext='WAN IP Notification'
@@ -39,7 +40,7 @@ install_wicens(){
 	printf " This installs WICENS - WAN IP Change Email\\n Notification Script on your router.\\n\\n"
 	printf " Author: Maverickcdn\\n snbforums.com/threads/69294/\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/maverickcdn/wicens/master/wicens.sh -o /jffs/scripts/wicens.sh && chmod 755 /jffs/scripts/wicens.sh && /jffs/scripts/wicens.sh
+	a_i https://raw.githubusercontent.com/maverickcdn/wicens/master/wicens.sh /jffs/scripts/wicens.sh && chmod 755 /jffs/scripts/wicens.sh && /jffs/scripts/wicens.sh
 	sleep 2
 	if [ -f /jffs/scripts/wicens.sh ]; then
 		show_amtm " WICENS installed"

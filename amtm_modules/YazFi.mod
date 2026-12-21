@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 YazFi_installed(){
 	scriptgrep=' YAZFI_VERSION'
 	if [ "$su" = 1 ]; then
@@ -30,7 +31,7 @@ install_YazFi(){
 	printf " This script is now maintained by the AMTM-OSR team,\\n the AMTM Orphaned Script Revival repository.\\n"
 	printf " Visit and learn more about their mission here:\\n https://github.com/AMTM-OSR\\n"
 	c_d
-	c_url https://raw.githubusercontent.com/AMTM-OSR/YazFi/master/YazFi.sh -o /jffs/scripts/YazFi && chmod 0755 /jffs/scripts/YazFi && /jffs/scripts/YazFi install
+	a_i https://raw.githubusercontent.com/AMTM-OSR/YazFi/master/YazFi.sh /jffs/scripts/YazFi && chmod 0755 /jffs/scripts/YazFi && /jffs/scripts/YazFi install
 	sleep 2
 	if [ -f /jffs/scripts/YazFi ]; then
 		show_amtm " YazFi installed"

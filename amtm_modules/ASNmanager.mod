@@ -1,5 +1,6 @@
 #!/bin/sh
 #bof
+[ "$sgD" ] || a_i(){ c_url "$1" -o "$2" --create-dirs;}
 ASNmanager_installed(){
 	scriptgrep='^version='
 	if [ "$su" = 1 ]; then
@@ -28,7 +29,7 @@ install_ASNmanager(){
 	printf " This installs ASN Manager - Advanced Policy-Based\\n Routing for Asuswrt-Merlin on your router.\\n\\n"
 	printf " Author: NoName79\\n snbforums.com/threads/97832/\\n"
 	c_d
-	if c_url https://raw.githubusercontent.com/Outlooieu/ASNmanager/main/ASNmanager.sh -o /jffs/scripts/ASNmanager.sh &&
+	if a_i https://raw.githubusercontent.com/Outlooieu/ASNmanager/main/ASNmanager.sh /jffs/scripts/ASNmanager.sh &&
 		chmod 755 /jffs/scripts/ASNmanager.sh &&
 		/jffs/scripts/ASNmanager.sh install &&
 		[ -f /jffs/scripts/ASNmanager.sh ]; then
