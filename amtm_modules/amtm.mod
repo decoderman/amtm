@@ -1668,12 +1668,12 @@ reset_amtm(){
 						[ "$(ls -A /jffs/addons/diversion)" ] || rm -rf /jffs/addons/diversion
 					fi
 					r_m mount-entware.mod
-					[ -L /tmp/opt ] && rmText="Removed all traces of Entware" || rmText="Entware not found but removed all traces if found"
+					[ -L /tmp/opt ] && rmText="Removed all traces of Entware itself" || rmText="Entware not found but removed all traces if found"
 					rm_entware
 
 					trap '' 2
 					clear
-					printf "\\n $rmText.\\n amtm reboots this router now\\n\\n"
+					printf "\\n $rmText.\\n 3rd-party scripts have NOT been removed and may not work without Entware.\\n\\n amtm reboots this router now\\n\\n"
 					service reboot >/dev/null 2>&1 &
 					exit 0
 					break;;
